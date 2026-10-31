@@ -26,6 +26,8 @@
       service_tier = "default";
       web_search = "live";
       features.hooks = true;
+      analytics.enabled = false;
+      feedback.enabled = false;
       hooks.state = {
         "/Users/earlgray/.codex/hooks.json:session_start:0:0".trusted_hash =
           "sha256:cdb45465c937a59b479d2e100e37d477d6c5884cc718fd2c4d65b4a6570f3d7a";
