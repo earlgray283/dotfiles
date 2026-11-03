@@ -1,9 +1,20 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   silentSound = import ../lib/herdr.nix { inherit pkgs; };
+  notifyPlugin = import ../lib/herdr-notify.nix { inherit pkgs; };
 in
 {
+  # Linked from the store path so a rebuilt plugin is re-registered on switch.
+  home.activation.herdrNotifyPlugin = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${config.programs.herdr.package}/bin/herdr plugin link ${notifyPlugin} >/dev/null || true
+  '';
+
   programs.herdr = {
     enable = true;
 
@@ -53,12 +64,10 @@ in
           ]
         ];
 
-        # herdr already tracks every agent's done/blocked state, so it replaces
-        # per-agent notification hooks and covers Codex and opencode too.
-        toast = {
-          delivery = "system";
-          delay_seconds = 1;
-        };
+        # herdr already tracks every agent's done/blocked state, so the
+        # agent-notify plugin (lib/herdr-notify.nix) covers Claude, Codex and
+        # opencode alike; built-in delivery would duplicate it.
+        toast.delivery = "off";
 
         sound.done_path = "${silentSound}";
       };
