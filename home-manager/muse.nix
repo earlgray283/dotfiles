@@ -25,6 +25,12 @@ in
 {
   xdg.configFile."muse/settings.json".text = builtins.toJSON {
     schema_version = 1;
-    mcp_servers = lib.mapAttrs (_: toMuseServer) config.programs.mcp.servers;
+    provider = "meta";
+    model = "muse-spark-1.3";
+    model_reasoning_efforts."muse-spark-1.3" = "medium";
+    tui.foreign_context_notice_shown = true;
+    mcpServers = lib.mapAttrs (_: toMuseServer) config.programs.mcp.servers;
+    contributor_mode_enabled = true;
+    contributor_mode_disclosure_acknowledged = true;
   };
 }
