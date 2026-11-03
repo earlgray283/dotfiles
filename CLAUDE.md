@@ -1,0 +1,29 @@
+# dotfiles
+
+nix-darwin + Home Manager + mise。構成と所有者表は`ARCHITECTURE.md`を参照。
+
+## Commands
+
+- 検証: `just fmt` → `just lint` → `just test-ai`（個別は`just test <name>`）→ `just build-home-manager`
+- 全体: `just check`（CI相当。CIはrecipeを個別に呼ぶ）
+- 反映: `just switch-home-manager` / `just switch-all`、更新: `just update` / `just upgrade`
+- mise: 編集は`mise/mise.toml`、反映は`just install-mise` / `just update-mise`
+
+## Gotchas
+
+- flakeはgit追跡ファイルしか評価しない。新規ファイルは`git add`してからビルドする（`path:.#`を使うテストは例外）。
+- 設定ファイル（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`）は実ファイル配置。前回配置分とNix生成分のどちらとも違うとswitchが中止される。差分を正本へ取り込むか、`HM_EDITABLE_FORCE=1 just switch-home-manager`で上書きする。
+- Home Manager switchからtool install・CLI更新は走らない。`just install-*` / `just update-*`を明示的に実行する。
+- `mise.lock`は手編集しない。
+- 外部Skillはflake inputで固定し`home-manager/ai/extensions.nix`で選択する。改善は`home-manager/ai/skills/`へ同名で置く。Nix storeや`~/.claude/skills`、`~/.codex/skills`を直接編集しない。
+- `home-manager/`には設定値とoption割当だけを置く。変換関数・package・shim・asset生成は`lib/`へ。
+- CLI追加は`mise/mise.toml`が先。Homebrew（`nix-darwin/configuration.nix`）はmiseで扱えないものだけ。Home Manager moduleが本体を要求する場合は`package = null`か`mkMiseBin`。
+- npm配布のstdio MCPを`home-manager/ai/mcp.nix`へ足すときは、mise配下の`bunx`でバージョンを固定する。外部plugin内の`npx`は互換性を確認できたものだけ変更する。
+
+## Rules
+
+- このリポジトリは**PUBLIC**。secret・token・個人情報・他者の私的内容をコミット・コメント・出力に含めない。
+- commit prefixは`<tool>:`（`ai:`、`mise:`、`opencode:`）。汎用のNix変更は`nix:`、文書のみは`docs:`。
+- 設定変更は`just switch-home-manager`、CLI追加は`just install-mise`まで実行して反映する。`sudo`を伴う操作と`update*`は User が明示したときだけ。
+- 作業開始時に`git status`で未コミット差分を確認し、既存の変更を巻き込まない。commit・pushは依頼されたときだけ行う。
+- 使われていないSkill・Plugin・MCPは外す提案をしてよい。削除は User の確認後に行う。

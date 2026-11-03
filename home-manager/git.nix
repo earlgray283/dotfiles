@@ -6,14 +6,12 @@
     package = pkgs.git;
     ignores = [
       "**/.claude/settings.local.json"
-      ".claude"
-      "CLAUDE.md"
       ".mc.json"
-      "AGENTS.md"
       ".mcp.json"
-      ".zed"
       ".vscode"
       ".DS_Store"
+      ".superpowers"
+      ".tmp"
     ];
     hooks = (
       import ../lib/git-hooks.nix {
