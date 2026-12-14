@@ -3,7 +3,21 @@ require("lz.n").load({
     "nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
     after = function()
+      vim.diagnostic.config({
+        severity_sort = true,
+        virtual_text = { source = "if_many" },
+        float = { border = "rounded", source = "if_many" },
+      })
+
       -- No require("lspconfig"): vim.lsp.enable reads lsp/<name>.lua off the runtimepath.
+      vim.lsp.config("*", {
+        on_attach = function(client, bufnr)
+          if client:supports_method("textDocument/inlayHint") then
+            vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+          end
+        end,
+      })
+
       vim.lsp.config("nixd", {
         settings = {
           nixd = {
