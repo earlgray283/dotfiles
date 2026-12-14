@@ -21,9 +21,30 @@ jobs:
 
       - name: nix flake update
         id: flake-update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          nix flake update 2>&1 | tee /tmp/flake-update.log
+          nix run .#just -- update-nix 2>&1 | tee /tmp/flake-update.log
           diff=$(grep -A2 --no-group-separator '^•' /tmp/flake-update.log || true)
+          {
+            echo "diff<<EOF"
+            echo "$diff"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+
+      # Locking resolves URLs and checksums without installing, so a Linux runner can refresh macos-arm64 entries.
+      - name: mise lock update
+        id: mise-update
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/mise
+        run: |
+          nix run .#just -- update-mise-lock
+          diff=$(git diff -U0 mise/mise.lock | grep -E '^[-+](version|\[\[tools)' || true)
           {
             echo "diff<<EOF"
             echo "$diff"
@@ -34,17 +55,30 @@ jobs:
         id: short-sha
         run: echo "sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
+      # A PAT is required: PRs opened with GITHUB_TOKEN do not trigger check.yml.
       - name: Create Pull Request
+        id: cpr
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.AUTO_UPDATE_TOKEN }}
           branch: chore/auto-update-${{ steps.short-sha.outputs.sha }}
-          commit-message: "chore: auto update nix flake"
+          commit-message: "chore: auto update nix flake and mise lock"
           title: "chore: weekly auto update"
           body: |
             Automated weekly update.
 
             **Flake inputs:**
             ${{ steps.flake-update.outputs.diff }}
+
+            **mise lock:**
+            ```
+            ${{ steps.mise-update.outputs.diff }}
+            ```
           labels: dependencies
           delete-branch: true
+
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_UPDATE_TOKEN }}
+        run: gh pr merge --auto --squash "${{ steps.cpr.outputs.pull-request-number }}"
