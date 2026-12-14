@@ -1,4 +1,4 @@
-{ ... }:
+_:
 
 {
   xdg.configFile."karabiner/karabiner.json" = {
@@ -56,8 +56,5 @@
         }
       ];
     };
-    onChange = ''
-      /bin/launchctl kickstart -k gui/$UID/org.pqrs.service.agent.Karabiner-Console-User-Server
-    '';
   };
 }

@@ -11,12 +11,14 @@ let
   codexConfig = ".codex/config.toml";
   opencodeConfig = "opencode/opencode.json";
   museConfig = "muse/settings.json";
+  karabinerConfig = "karabiner/karabiner.json";
 in
 {
   home.file.${claudeSettings}.enable = false;
   home.file.${codexConfig}.enable = false;
   xdg.configFile.${opencodeConfig}.enable = false;
   xdg.configFile.${museConfig}.enable = false;
+  xdg.configFile.${karabinerConfig}.enable = false;
 
   home.activation =
     import ../lib/editable-configs.nix
@@ -41,6 +43,10 @@ in
         "muse-settings.json" = {
           inherit (config.xdg.configFile.${museConfig}) source;
           target = "${config.xdg.configHome}/${museConfig}";
+        };
+        "karabiner.json" = {
+          inherit (config.xdg.configFile.${karabinerConfig}) source;
+          target = "${config.xdg.configHome}/${karabinerConfig}";
         };
       };
 }
