@@ -10,20 +10,6 @@
 }:
 
 let
-  hook = matcher: command: extra: [
-    {
-      inherit matcher;
-      hooks = [
-        (
-          {
-            type = "command";
-            inherit command;
-          }
-          // extra
-        )
-      ];
-    }
-  ];
   claudeSettings = {
     agentPushNotifEnabled = true;
     autoUpdatesChannel = "latest";
@@ -77,13 +63,20 @@ let
       defaultMode = "auto";
     };
     hooks = {
-      SessionStart = hook "*" "bash ~/.claude/hooks/herdr-agent-state.sh session" { timeout = 10; };
+      SessionStart = [
+        {
+          matcher = "*";
+          hooks = [
+            {
+              type = "command";
+              command = "bash ~/.claude/hooks/herdr-agent-state.sh session";
+              timeout = 10;
+            }
+          ];
+        }
+      ];
     };
-    sandbox = {
-      enabled = false;
-      autoAllowBashIfSandboxed = true;
-      enableWeakerNetworkIsolation = true;
-    };
+    sandbox.enabled = false;
     autoMode.environment = [
       "### Org-wide"
       "**Organization**: None configured"

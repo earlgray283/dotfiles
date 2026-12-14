@@ -1,8 +1,7 @@
 { config, ... }:
 
 {
-  # Ghostty terminal emulator
-  # Note: No nix package for macOS (distributed as App Bundle); install via official DMG
+  # Installed by the Homebrew cask.
   programs.ghostty = {
     enable = true;
     package = null;

@@ -55,5 +55,5 @@ in
     };
   };
 
-  home.file.".config/opencode/plugins/herdr-agent-state.js".source = herdrIntegrations.opencodePlugin;
+  xdg.configFile."opencode/plugins/herdr-agent-state.js".source = herdrIntegrations.opencodePlugin;
 }

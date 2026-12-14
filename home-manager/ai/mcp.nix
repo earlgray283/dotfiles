@@ -5,7 +5,6 @@
     enable = true;
 
     servers = {
-      # GitHub Copilot MCP uses a custom URL not available in mcp-servers-nix
       github = {
         type = "http";
         url = "https://api.githubcopilot.com/mcp";

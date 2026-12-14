@@ -44,9 +44,7 @@ let
       "$glyph $name" "$detail" "$headline · workspace $number" >/dev/null 2>&1
   '';
 in
-pkgs.runCommand "herdr-notify-plugin" { } ''
-  mkdir -p "$out"
-  cat > "$out/herdr-plugin.toml" <<TOML
+pkgs.writeTextDir "herdr-plugin.toml" ''
   id = "agent-notify"
   name = "Agent notifications"
   version = "0.1.0"
@@ -57,7 +55,4 @@ pkgs.runCommand "herdr-notify-plugin" { } ''
   [[events]]
   on = "pane.agent_status_changed"
   command = ["${script}"]
-
-  TOML
-  sed -i 's/^  //' "$out/herdr-plugin.toml"
 ''
