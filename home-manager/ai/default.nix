@@ -6,6 +6,7 @@
   google-skills,
   github-skills,
   shadcn-ui,
+  just-src,
   ponytail,
   go-modern-guidelines,
   caveman,
@@ -25,6 +26,7 @@ let
       googleSkills = google-skills;
       githubSkills = github-skills;
       shadcnUi = shadcn-ui;
+      justSrc = just-src;
       inherit ponytail caveman;
       cloudflareSkills = cloudflare-skills;
       goModernGuidelines = go-modern-guidelines;

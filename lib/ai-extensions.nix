@@ -29,6 +29,7 @@ let
 
   googleSkills = picked "skill-google" sources.googleSkills "skills/cloud/" config.googleSkillNames;
   shadcnSkills = opt "shadcnUi" (s: picked "skill-shadcn" s "skills/" config.shadcnSkillNames);
+  justSkills = opt "justSrc" (s: picked "skill-just" s "skills/" config.justSkillNames);
   localSkills = opt "localSkills" (s: lib.genAttrs (subdirs s) (name: "${s}/${name}"));
 in
 {
@@ -52,6 +53,7 @@ in
 
   claudeSkills =
     shadcnSkills
+    // justSkills
     // opt "anthropicSkills" (
       s: removeAttrs (allSkills "anthropic" (s + "/skills")) config.anthropicExcludedSkillNames
     )
@@ -60,6 +62,7 @@ in
 
   codexSkills =
     shadcnSkills
+    // justSkills
     // opt "githubSkills" (s: picked "skill-github" s "skills/" config.codexGithubSkillNames)
     // googleSkills
     // allSkills "superpowers" (sources.superpowersSkills + "/skills")

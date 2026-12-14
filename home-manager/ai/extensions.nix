@@ -42,6 +42,10 @@
     "shadcn"
   ];
 
+  justSkillNames = [
+    "just"
+  ];
+
   openaiPluginNames = [
     "codex-security"
     "figma"
