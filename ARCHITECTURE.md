@@ -12,12 +12,14 @@
 | Codexの最終設定・plugins・skills・hooks | Home Manager | `home-manager/ai/codex.nix`、`home-manager/ai/extensions.nix` |
 | Claude Code・CodexのCLI本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile` |
 | Claude Code・Codexのruntime state | 各アプリ | dotfiles管理外 |
-| OpenCodeのCLI本体 | mise | `mise/mise.toml`、`mise/mise.lock` |
+| OpenCodeのCLI本体 | 公式installer | `justfile`（`install-opencode`、`update-opencode`） |
+| Antigravity CLI（`agy`）本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-antigravity-cli`、`update-antigravity-cli`） |
 | OpenCodeの設定 | Home Manager | `home-manager/opencode.nix` |
 | 共有MCPサーバー | Home Manager | `home-manager/ai/mcp.nix` |
 | Home Manager向けの変換・生成ロジック | Nix library | `lib/` |
 | 開発用CLIとランタイム | mise | `mise/mise.toml`、`mise/mise.lock` |
 | mise本体 | 公式installer | `justfile`（`install-mise-cli`、`update-mise`） |
+| Rust toolchain（rustup） | 公式installer | `justfile`（`install-rustup`、`update-rustup`）、`~/.cargo/bin` |
 | miseのglobal config・lock | Home Manager | `home-manager/mise.nix` |
 | Nix固有のツール | Home Manager / Nix | `home-manager/base.nix` |
 
@@ -148,7 +150,8 @@ AI CLIの通常更新       -> just update-ai
 3. sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
 4. just switch-home-manager
 5. just install-mise-cli && just install-mise
-6. just install-ai
+6. just install-rustup
+7. just install-ai
 ```
 
 Nixの導入にはNixOS/nix-installerを使う。DeterminateのinstallerはNixの構成が異なるため使わない。installerが`nix.conf`（`nix-command flakes`を有効化し`nix.custom.conf`を`!include`する）とdaemonを所有する。このリポジトリは`nix.custom.conf`の内容（`trusted-users`、`trusted-substituters`など）と、週次の`nix-gc`だけを`nix-darwin/configuration.nix`で宣言する。
@@ -156,6 +159,6 @@ Nixの導入にはNixOS/nix-installerを使う。DeterminateのinstallerはNix�
 nix-darwinがNixを管理していた環境から移行するときは、`/etc/nix/nix.conf`が消え、`*.before-nix-darwin`へ退避される。installer標準の`nix.conf`を`/etc/nix/nix.conf`へ置き直してから`just switch-home-manager`する。新しいマシンでは不要。
 ## AI CLIの供給元
 
-OpenCodeはmiseが導入する。Home Manager moduleは`package = null`として、静的設定だけを生成する。
+OpenCodeは公式installerが`~/.opencode/bin`へ導入する。Home Manager moduleは`package = null`として、静的設定だけを生成する。
 
 Claude CodeとCodexは`nix run`を明示したときに公式installerを取得・起動する。installerが配置したCLI本体とnative updaterは各vendorが所有する。Home Manager moduleは`package = null`として、静的設定だけを生成する。

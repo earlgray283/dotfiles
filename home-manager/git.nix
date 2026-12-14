@@ -1,9 +1,28 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  ...
+}:
 
 {
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      navigate = true;
+      light = false;
+    };
+  };
+
   programs.git = {
     enable = true;
     package = pkgs.git;
+    signing = {
+      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG0VEO5o1ZowITdzAIUqUbAO7zVA2QKrDHkmPFsvtPnV";
+      format = "ssh";
+      signer = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+      signByDefault = true;
+    };
     ignores = [
       "**/.claude/settings.local.json"
       ".mc.json"
@@ -13,39 +32,14 @@
       ".superpowers"
       ".tmp"
     ];
-    hooks = (
-      import ../lib/git-hooks.nix {
-        inherit pkgs;
-        shimsDir = "${config.home.homeDirectory}/.local/share/mise/shims";
-      }
-    );
+    hooks = import ../lib/git-hooks.nix {
+      inherit pkgs;
+      shimsDir = "${config.home.homeDirectory}/.local/share/mise/shims";
+    };
     settings = {
       user = {
         name = "earlgray";
         email = "earlgray283@gmail.com";
-        signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG0VEO5o1ZowITdzAIUqUbAO7zVA2QKrDHkmPFsvtPnV";
-      };
-      commit = {
-        gpgSign = true;
-      };
-      tag = {
-        gpgSign = true;
-      };
-      gpg = {
-        format = "ssh";
-      };
-      "gpg \"ssh\"" = {
-        program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
-      };
-      core = {
-        pager = "delta";
-      };
-      interactive = {
-        diffFilter = "delta --color-only";
-      };
-      delta = {
-        navigate = true;
-        light = false;
       };
       merge = {
         conflictstyle = "diff3";

@@ -1,9 +1,8 @@
-{ mkMiseBin, ... }:
+_:
 
 {
   programs.starship = {
     enable = true;
-    package = mkMiseBin { name = "starship"; };
     settings = {
       format = "$all$character";
 

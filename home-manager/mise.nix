@@ -1,22 +1,6 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+_:
 
-let
-  mise = import ../lib/mise.nix {
-    inherit
-      config
-      lib
-      pkgs
-      ;
-  };
-in
 {
-  _module.args.mkMiseBin = mise.mkBin;
-
   xdg.configFile."mise/config.toml".source = ../mise/mise.toml;
   xdg.configFile."mise/mise.lock".source = ../mise/mise.lock;
 }

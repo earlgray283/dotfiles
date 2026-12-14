@@ -17,6 +17,7 @@
     "/opt/homebrew/sbin"
     "/opt/homebrew/opt/openjdk/bin"
     "${config.home.homeDirectory}/.local/bin"
+    "${config.home.homeDirectory}/.opencode/bin"
     "${config.home.homeDirectory}/go/bin"
     "${config.home.homeDirectory}/.cargo/bin"
   ];

@@ -65,6 +65,11 @@
       flake = false;
     };
 
+    just-src = {
+      url = "github:casey/just";
+      flake = false;
+    };
+
     ponytail = {
       url = "github:DietrichGebert/ponytail";
       flake = false;
@@ -118,13 +123,14 @@
       # Pins the tools CI invokes to this flake's nixpkgs.
       packages.${system} = {
         inherit (import ./lib/official-ai-installers.nix { inherit pkgs; })
+          antigravity-cli-installer
           claude-code-installer
           codex-installer
           muse-code-installer
+          opencode-installer
           ;
-        deadnix = pkgs.deadnix;
         # CI runs the justfile recipes rather than duplicating the commands.
-        just = pkgs.just;
+        inherit (pkgs) deadnix just;
       };
 
       # `nix flake check`. The configurations themselves are built in CI rather
@@ -156,17 +162,20 @@
           nix-index-database.homeModules.default
         ];
         extraSpecialArgs = {
-          anthropic-skills = inputs.anthropic-skills;
-          superpowers-skills = inputs.superpowers-skills;
-          claude-plugins-official = inputs.claude-plugins-official;
-          google-skills = inputs.google-skills;
-          github-skills = inputs.github-skills;
-          shadcn-ui = inputs.shadcn-ui;
-          ponytail = inputs.ponytail;
-          go-modern-guidelines = inputs.go-modern-guidelines;
-          caveman = inputs.caveman;
-          cloudflare-skills = inputs.cloudflare-skills;
-          openai-plugins = inputs.openai-plugins;
+          inherit (inputs)
+            anthropic-skills
+            superpowers-skills
+            claude-plugins-official
+            google-skills
+            github-skills
+            shadcn-ui
+            just-src
+            ponytail
+            go-modern-guidelines
+            caveman
+            cloudflare-skills
+            openai-plugins
+            ;
         };
       };
     };

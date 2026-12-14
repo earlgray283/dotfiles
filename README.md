@@ -7,11 +7,11 @@ macOS environment managed by nix-darwin, Home Manager and mise.
 - **nix-darwin**: macOS のシステム設定、Homebrew、ホスト全体に必要なものを管理する。
 - **Home Manager**: ユーザー環境と、Claude Code・Codex・OpenCodeの静的設定、プラグイン、skills、hooksを宣言的に管理する。
 - **lib**: Home Managerが利用する変換関数とartifact生成処理を管理する。
-- **mise**: 開発用 CLI とランタイムを `mise/mise.toml` と `mise/mise.lock` で管理する。OpenCode と `cloudflared` もここに含む。Nix が必要な `nixd` と `nixfmt` は例外として Nix のままにする。gcloud は macOS 版に Python が同梱されないため、mise の `python` を `CLOUDSDK_PYTHON` で参照する。
+- **mise**: 開発用 CLI とランタイムを `mise/mise.toml` と `mise/mise.lock` で管理する。`cloudflared` もここに含む。Nix が必要な `nixd` と `nixfmt` は例外として Nix のままにする。gcloud は macOS 版に Python が同梱されないため、mise の `python` を `CLOUDSDK_PYTHON` で参照する。
 
 何が Nix 管理で何が管理外かは [ARCHITECTURE.md の「Nix管理の境界」](ARCHITECTURE.md#nix管理の境界) にまとめている。
 
-macOS 上のアプリと CLI の導入経路は、公式 installer（Claude Code、Codex）、Homebrew（nix-darwin の `homebrew.casks` / `brews`）、mise、Nix の4つに限る。それ以外で入れたものは、これらのいずれかへ移す。バイナリは原則 mise・公式 installer・Homebrew で入れ、Nix は設定ファイルの生成に使う。mise 本体は公式 installer（`just install-mise-cli`、`~/.local/bin/mise`）、AeroSpace は Homebrew、zsh は macOS 標準の `/bin/zsh` を使う。Home Manager module が本体を要求する場合は `package = null` か、`mkMiseBin` で mise の shim を渡す（gh、starship、direnv）。git と neovim は Nix のままにする（git は mise に無く、Xcode 同梱版は更新が遅い。neovim は plugin を Nix で組み込む）。
+macOS 上のアプリと CLI の導入経路は、公式 installer（Claude Code、Codex、OpenCode、rustup）、Homebrew（nix-darwin の `homebrew.casks` / `brews`）、mise、Nix の4つに限る。それ以外で入れたものは、これらのいずれかへ移す。バイナリは原則 mise・公式 installer・Homebrew で入れ、Nix は設定ファイルの生成に使う。mise 本体は公式 installer（`just install-mise-cli`、`~/.local/bin/mise`）、Rust toolchain は rustup の公式 installer（`just install-rustup`、`~/.cargo/bin`。`rust-toolchain.toml` を読ませるため mise に載せない）、AeroSpace は Homebrew、zsh は macOS 標準の `/bin/zsh` を使う。Home Manager module が本体を要求する場合は `package = null` にするか、nixpkgs の標準 package を使う（gh、starship、direnv、delta）。git と neovim も Nix のままにする（git は mise に無く、Xcode 同梱版は更新が遅い。neovim は plugin を Nix で組み込む）。
 
 編集場所の判断に迷ったら、システム全体なら`nix-darwin/`、宣言的なユーザー設定なら`home-manager/`、その変換・生成ロジックなら`lib/`、開発ツールのバージョンなら`mise/mise.toml`を編集する。
 

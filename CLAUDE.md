@@ -17,7 +17,7 @@ nix-darwin + Home Manager + mise。構成と所有者表は`ARCHITECTURE.md`を�
 - `mise.lock`は手編集しない。
 - 外部Skillはflake inputで固定し`home-manager/ai/extensions.nix`で選択する。改善は`home-manager/ai/skills/`へ同名で置く。Nix storeや`~/.claude/skills`、`~/.codex/skills`を直接編集しない。
 - `home-manager/`には設定値とoption割当だけを置く。変換関数・package・shim・asset生成は`lib/`へ。
-- CLI追加は`mise/mise.toml`が先。Homebrew（`nix-darwin/configuration.nix`）はmiseで扱えないものだけ。Home Manager moduleが本体を要求する場合は`package = null`か`mkMiseBin`。
+- CLI追加は`mise/mise.toml`が先。Homebrew（`nix-darwin/configuration.nix`）はmiseで扱えないものだけ。Home Manager moduleが本体を要求し、miseに置く必然がないもの（gh、starship、direnv、delta）はnixpkgsの標準packageを使う。
 - npm配布のstdio MCPを`home-manager/ai/mcp.nix`へ足すときは、mise配下の`bunx`でバージョンを固定する。外部plugin内の`npx`は互換性を確認できたものだけ変更する。
 
 ## Rules

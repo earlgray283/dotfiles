@@ -38,6 +38,16 @@ in
     '';
   };
 
+  opencode-installer = mkInstaller {
+    name = "opencode-installer";
+    url = "https://opencode.ai/install";
+  };
+
+  antigravity-cli-installer = mkInstaller {
+    name = "antigravity-cli-installer";
+    url = "https://antigravity.google/cli/install.sh";
+  };
+
   muse-code-installer = mkInstaller {
     name = "muse-code-installer";
     url = "https://dev.meta.ai/install.sh";
