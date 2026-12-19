@@ -8,6 +8,20 @@
     package = null;
     launchd.enable = false;
     settings = {
+      config-version = 2;
+      # v1 inferred these from the bindings; v2 defaults to none.
+      persistent-workspaces = [
+        "1"
+        "2"
+        "3"
+        "4"
+        "5"
+        "6"
+        "7"
+        "8"
+        "9"
+        "10"
+      ];
       after-login-command = [ ];
       after-startup-command = [
         "exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0"
