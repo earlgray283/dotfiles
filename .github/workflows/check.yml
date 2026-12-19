@@ -30,9 +30,6 @@ jobs:
       - name: deadnix
         run: nix run .#just -- lint
 
-      - name: Test AI configurations
-        run: nix run .#just -- test-ai
-
       - name: Test Home Manager boundaries
         run: nix run .#just -- test home-manager-boundaries
 

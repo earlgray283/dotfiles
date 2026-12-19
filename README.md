@@ -39,11 +39,11 @@ Anthropic公式skillsはClaude Codeだけへ配布する。Google Cloud skills�
 
 | やりたいこと | 編集場所 | 検証・反映 |
 |---|---|---|
-| Claude Codeのmodel・permissions・hooks変更 | `home-manager/ai/claude.nix` | `just test-ai` → `just switch-home-manager` |
-| Codexのmodel・approval・trust・hooks変更 | `home-manager/ai/codex.nix` | `just test-ai` → `just switch-home-manager` |
-| MCP追加 | `home-manager/ai/mcp.nix` | `just test-ai` → `just switch-home-manager` |
-| 外部plugin・Skill追加 | `flake.nix`、`home-manager/ai/extensions.nix` | `just test-ai` → `just switch-home-manager` |
-| ローカルSkill作成・改善 | `home-manager/ai/skills/<name>/SKILL.md` | `just test-ai` → `just switch-home-manager` |
+| Claude Codeのmodel・permissions・hooks変更 | `home-manager/ai/claude.nix` | `just build-home-manager` → `just switch-home-manager` |
+| Codexのmodel・approval・trust・hooks変更 | `home-manager/ai/codex.nix` | `just build-home-manager` → `just switch-home-manager` |
+| MCP追加 | `home-manager/ai/mcp.nix` | `just build-home-manager` → `just switch-home-manager` |
+| 外部plugin・Skill追加 | `flake.nix`、`home-manager/ai/extensions.nix` | `just build-home-manager` → `just switch-home-manager` |
+| ローカルSkill作成・改善 | `home-manager/ai/skills/<name>/SKILL.md` | `just build-home-manager` → `just switch-home-manager` |
 | 両CLIの初回導入・復旧 | 変更不要 | `just install-ai` |
 | 導入済み両CLIの更新 | 変更不要 | `just update-ai` |
 

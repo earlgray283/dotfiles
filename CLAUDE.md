@@ -4,8 +4,11 @@ nix-darwin + Home Manager + mise。構成と所有者表は`ARCHITECTURE.md`を�
 
 ## Commands
 
-- 検証: `just fmt` → `just lint` → `just test-ai`（個別は`just test <name>`）→ `just build-home-manager`
-- 全体: `just check`（CI相当。CIはrecipeを個別に呼ぶ）
+- 検証: `just fmt` → `just lint` → `just build-home-manager`
+- 単体テストは`tests/<name>-test.sh`。`just test <name>`で実行。`just check`は`home-manager-boundaries`と`mise-config`（miseのinstallが必要）を走らせる。
+- 全体: `just check`（CI相当。CIはrecipeを個別に呼ぶ）。`build-darwin`も含む。
+- CIの`just`は`nix run .#just`（flake固定のnixpkgs）で動くため、`justfile`の編集はCIに効く。recipe前のコメントは1行にする（`just --list`が最終行だけ表示する）。
+- macOS側の反映は`just switch-darwin-rebuild`（sudo必須）。AI CLI本体は`just install-ai` / `just update-ai`。
 - 反映: `just switch-home-manager` / `just switch-all`、更新: `just update` / `just upgrade`
 - mise: 編集は`mise/mise.toml`、反映は`just install-mise` / `just update-mise`
 

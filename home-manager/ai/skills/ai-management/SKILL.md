@@ -15,4 +15,4 @@ Edit only the canonical source for the requested change:
 - Shared agent instructions: `home-manager/ai/instructions.md`
 - CLI installation or update commands: `lib/official-ai-installers.nix` and `justfile`
 
-Never edit generated files under `~/.claude`, `~/.codex`, or the Nix store. Run `just test-ai`, then use `just switch-home-manager` only when the user requests applying the configuration. Use `just install-ai` only when the user requests installing or updating both CLIs.
+Never edit generated files under `~/.claude`, `~/.codex`, or the Nix store. Run `just build-home-manager`, then use `just switch-home-manager` only when the user requests applying the configuration. Use `just install-ai` only when the user requests installing or updating both CLIs.

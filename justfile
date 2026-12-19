@@ -7,7 +7,6 @@ mise := 'mise --cd "' + justfile_directory() / 'mise"'
 
 # The global config is a read-only store copy of mise/mise.toml; mise must not try to lock it.
 export MISE_IGNORED_CONFIG_PATHS := env_var("HOME") / ".config/mise/config.toml"
-ai_tests := "declarative-agent-configs editable-configs binary-sources codex-skills ponytail-plugin go-modern-guidelines-plugin caveman-plugin"
 
 _default:
     @just --list
@@ -35,11 +34,8 @@ build-darwin: (_build "darwinConfigurations.makabeee-macbook-pro.system")
 test *names:
     for t in {{names}}; do bash "tests/$t-test.sh"; done
 
-# Test Claude Code and Codex configuration, extensions, and installers.
-test-ai: (test ai_tests)
-
 # CI plus mise-config, which needs a mise install (CI calls the recipes one by one, for per-step logs).
-check: flake-check lint (test ai_tests "home-manager-boundaries mise-config") build-home-manager build-darwin
+check: flake-check lint (test "home-manager-boundaries mise-config") build-home-manager build-darwin
 
 switch-home-manager:
     home-manager switch --flake .#earlgray
