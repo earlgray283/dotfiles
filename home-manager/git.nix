@@ -41,12 +41,15 @@
         name = "earlgray";
         email = "earlgray283@gmail.com";
       };
-      merge = {
-        conflictstyle = "diff3";
-      };
+      merge.conflictStyle = "zdiff3";
       diff = {
+        algorithm = "histogram";
         colorMoved = "default";
       };
+      rerere.enabled = true;
+      fetch.prune = true;
+      pull.rebase = true;
+      branch.sort = "-committerdate";
       alias = {
         lo = "log --oneline";
       };
