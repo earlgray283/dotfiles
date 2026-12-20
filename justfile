@@ -18,9 +18,11 @@ lint *args="--fail":
 # Same lint, but rewrites the sources instead of only reporting.
 lint-fix: (lint "-e")
 
+# Format all sources with the flake formatter.
 fmt:
     nix fmt
 
+# Run nix flake check.
 flake-check:
     nix flake check --print-build-logs
 
@@ -37,54 +39,53 @@ test *names:
 # CI plus mise-config, which needs a mise install (CI calls the recipes one by one, for per-step logs).
 check: flake-check lint (test "home-manager-boundaries mise-config") build-home-manager build-darwin
 
+# Apply the Home Manager configuration.
 switch-home-manager:
     home-manager switch --flake .#earlgray
+# Apply the nix-darwin configuration (sudo).
 switch-darwin-rebuild:
     sudo darwin-rebuild switch --flake .
 
 # Apply nix-darwin (Homebrew provides AeroSpace), then Home Manager.
 switch-all: switch-darwin-rebuild switch-home-manager
 
-# Install or update Claude Code through Anthropic's official latest-channel installer.
-install-claude-code:
-    nix run .#claude-code-installer -- latest
-# Install or update Codex through OpenAI's official standalone installer.
-install-codex:
-    nix run .#codex-installer
-# Install or update Muse Code through Meta's official installer.
-install-muse-code:
-    nix run .#muse-code-installer
-# Install or update OpenCode through its official installer; PATH is set by home-manager/zsh.nix.
-install-opencode:
-    nix run .#opencode-installer -- --no-modify-path
-# Install or update Antigravity CLI (agy) through Google's official installer.
-install-antigravity-cli:
-    nix run .#antigravity-cli-installer
-# Install or update the AI CLIs through their official installers.
-install-ai: install-claude-code install-codex install-opencode install-antigravity-cli
+# Install or update AI CLIs through their official installers: all, or the names given (claude-code codex muse-code opencode antigravity-cli).
+[script("bash")]
+install-ai *names:
+    set -euo pipefail
+    names="{{names}}"; : "${names:=claude-code codex muse-code opencode antigravity-cli}"
+    for n in $names; do
+      case $n in
+        claude-code) nix run .#claude-code-installer -- latest ;;
+        opencode) nix run .#opencode-installer -- --no-modify-path ;;
+        codex|muse-code|antigravity-cli) nix run ".#$n-installer" ;;
+        *) echo "unknown AI CLI: $n" >&2; exit 1 ;;
+      esac
+    done
 
-# Update Claude Code through its native updater.
-update-claude-code:
-    claude update
-# Update Codex through its native updater.
-update-codex:
-    codex update
-# Update OpenCode through its native updater.
-update-opencode:
-    opencode upgrade
-# Update Antigravity CLI through its native updater.
-update-antigravity-cli:
-    agy update
-# Update the installed AI CLIs without rebuilding their static configuration.
-update-ai: update-claude-code update-codex update-opencode update-antigravity-cli
+# Update AI CLIs through their native updaters: all, or the names given; muse-code has none, so its installer reruns.
+[script("bash")]
+update-ai *names:
+    set -euo pipefail
+    names="{{names}}"; : "${names:=claude-code codex muse-code opencode antigravity-cli}"
+    for n in $names; do
+      case $n in
+        claude-code) claude update ;;
+        codex) codex update ;;
+        opencode) opencode upgrade ;;
+        antigravity-cli) agy update ;;
+        muse-code) nix run .#muse-code-installer ;;
+        *) echo "unknown AI CLI: $n" >&2; exit 1 ;;
+      esac
+    done
 
-# Install mise itself into ~/.local/bin through the official installer.
-install-mise-cli:
+# First-time setup: install mise itself into ~/.local/bin through the official installer.
+bootstrap-mise:
     curl -fsSL https://mise.run | sh
     ~/.local/bin/mise --version
 
-# Install rustup and the stable toolchain through the official installer.
-install-rustup:
+# First-time setup: install rustup and the stable toolchain through the official installer.
+bootstrap-rustup:
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain stable -c rust-analyzer
     ~/.cargo/bin/rustup --version
 
@@ -137,43 +138,32 @@ install-completions:
     wt|wt config shell completions zsh
     EOF
 
-# Upgrade mise tool pins and refresh their lock metadata.
-update-mise: && install-completions
+# Upgrade mise tool pins and refresh their lock metadata; keeps old versions until the new lock is switched in.
+update-mise:
     ~/.local/bin/mise self-update --yes
     {{mise}} upgrade --bump --yes --exclude python
     {{mise}} upgrade --yes python
     {{mise}} lock --platform macos-arm64 --yes
+
+# Remove unused mise tool versions; run after switch-home-manager, because shims follow the switched-in lock.
+prune-mise:
     {{mise}} prune --yes
 
 # Bump flake inputs. Apply with switch-home-manager.
 update-nix:
     NIX_CONFIG="access-tokens = github.com=${GH_TOKEN:-$(gh auth token)}" nix flake update
 
-# Bump flake inputs and update official-installer CLIs (Claude Code, Codex). Does not switch.
-update-all: update-nix update-ai
+# Upgrade Homebrew formulae and casks to the versions in the tap inputs of flake.lock (move them with update-nix).
+update-brew:
+    /opt/homebrew/bin/brew upgrade --greedy
+    /opt/homebrew/bin/brew cleanup
 
-# Upgrade everything: flake inputs, AI CLIs, mise tools, Rust toolchains. Does not switch.
-update: update-nix update-ai update-mise update-rustup
+# Upgrade everything: flake inputs, AI CLIs, mise tools, Rust toolchains, Homebrew. Does not switch.
+update: update-nix update-ai update-mise update-rustup update-brew
 
-# Update everything, then apply it with switch-home-manager.
-upgrade: update switch-home-manager
+# Update everything, apply it with switch-home-manager, then prune old mise versions and refresh completions.
+upgrade: update switch-home-manager && prune-mise install-completions
 
-# Re-resolve mise lock entries without installing anything (CI runs this on Linux); python stays capped for gcloud.
-update-mise-lock:
+# CI only: re-resolve mise lock entries without installing anything (runs on Linux); python stays capped for gcloud.
+ci-update-mise-lock:
     {{mise}} lock --bump --platform macos-arm64 --yes $(python3 -c 'import tomllib; print(*(t for t in tomllib.load(open("mise/mise.toml", "rb"))["tools"] if t != "python"))')
-
-# Confirm every mise executable resolves outside /nix and is provided by no other source.
-# Run from an interactive zsh: this checks PATH, and `mise activate zsh` sets PATH.
-[script("bash")]
-verify-mise:
-    set -uo pipefail
-    {{mise}} install --yes
-    {{mise}} reshim
-    fail=0
-    hm="$HOME/.local/state/nix/profiles/home-manager/home-path/bin"
-    for b in $(MISE_IGNORED_CONFIG_PATHS= {{mise}} bin-paths | xargs -I{} fd -t x -d 1 . {} -x echo '{/}' | sort -u); do
-      p=$(command -v "$b" || true)
-      if [[ -z $p || $p == /nix/store/* ]]; then echo "BAD  $b -> ${p:-MISSING}"; fail=1; fi
-      if [[ -e $hm/$b ]]; then echo "DUP  $b (mise and Home Manager)"; fail=1; fi
-    done
-    exit $fail

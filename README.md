@@ -11,11 +11,11 @@ macOS environment managed by nix-darwin, Home Manager and mise.
 
 何が Nix 管理で何が管理外かは [ARCHITECTURE.md の「Nix管理の境界」](ARCHITECTURE.md#nix管理の境界) にまとめている。
 
-macOS 上のアプリと CLI の導入経路は、公式 installer（Claude Code、Codex、OpenCode、rustup）、Homebrew（nix-darwin の `homebrew.casks` / `brews`）、mise、Nix の4つに限る。それ以外で入れたものは、これらのいずれかへ移す。バイナリは原則 mise・公式 installer・Homebrew で入れ、Nix は設定ファイルの生成に使う。mise 本体は公式 installer（`just install-mise-cli`、`~/.local/bin/mise`）、Rust toolchain は rustup の公式 installer（`just install-rustup`、`~/.cargo/bin`。`rust-toolchain.toml` を読ませるため mise に載せない）、AeroSpace は Homebrew、zsh は macOS 標準の `/bin/zsh` を使う。Home Manager module が本体を要求する場合は `package = null` にするか、nixpkgs の標準 package を使う（gh、starship、direnv、delta）。git と neovim も Nix のままにする（git は mise に無く、Xcode 同梱版は更新が遅い。neovim は plugin を Nix で組み込む）。
+macOS 上のアプリと CLI の導入経路は、公式 installer（Claude Code、Codex、OpenCode、rustup）、Homebrew（nix-darwin の `homebrew.casks` / `brews`）、mise、Nix の4つに限る。それ以外で入れたものは、これらのいずれかへ移す。バイナリは原則 mise・公式 installer・Homebrew で入れ、Nix は設定ファイルの生成に使う。mise 本体は公式 installer（`just bootstrap-mise`、`~/.local/bin/mise`）、Rust toolchain は rustup の公式 installer（`just bootstrap-rustup`、`~/.cargo/bin`。`rust-toolchain.toml` を読ませるため mise に載せない）、AeroSpace は Homebrew、zsh は macOS 標準の `/bin/zsh` を使う。Home Manager module が本体を要求する場合は `package = null` にするか、nixpkgs の標準 package を使う（gh、starship、direnv、delta）。git と neovim も Nix のままにする（git は mise に無く、Xcode 同梱版は更新が遅い。neovim は plugin を Nix で組み込む）。
 
 編集場所の判断に迷ったら、システム全体なら`nix-darwin/`、宣言的なユーザー設定なら`home-manager/`、その変換・生成ロジックなら`lib/`、開発ツールのバージョンなら`mise/mise.toml`を編集する。
 
-`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`はHome Managerが生成し、編集可能な実ファイルとして配置する。恒久的な変更は対応するNix moduleへ記述する。switch時にNix外での変更（drift）を検知するとdiffを表示して中止するので、Nixへ取り込むか`HM_EDITABLE_FORCE=1 just switch-home-manager`で上書きする。
+`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`はHome Managerが生成し、編集可能な実ファイルとして配置する。恒久的な変更は対応するNix moduleへ記述する。switch時にNix外での変更（drift）を検知するとdiffを表示し、退避（`~/.local/state/home-manager/editable-configs/backup/`）してから上書きする。残したい変更はdiffか退避から対応するNix moduleへ取り込む。`HM_EDITABLE_STRICT=1`を付けると上書きせず中止する。
 
 Claude CodeとCodexのCLI本体は公式installerが`~/.local/bin`配下へ配置し、各CLIのnative updaterで更新する。認証、履歴、session、DB、cacheなどのruntime stateは各アプリ自身が管理し、Nixには取り込まない。
 
@@ -79,8 +79,7 @@ just install-mise             # install locked development tools
 just update-mise              # update mise pins and lock metadata
 just update-ai                # update installed Claude Code and Codex CLIs
 just update-nix               # bump flake inputs
-just update-all               # bump flake inputs and update Claude Code / Codex (no switch)
-just update                   # update flake inputs, AI CLIs and mise tools (no switch)
+just update                   # update flake inputs, AI CLIs, mise tools and rustup (no switch)
 just upgrade                  # update, then switch-home-manager
 just fmt                      # format (treefmt)
 just lint                     # lint (deadnix, report only)
@@ -105,10 +104,8 @@ Codex のGit・GitHubワークフローSkillは、GitHub公式の `github/awesom
 Claude CodeとCodexは、初回導入・復旧では公式installer、通常更新ではnative updaterを明示的に実行する。`just switch-home-manager`からはいずれも実行しない。
 
 ```sh
-just install-claude-code
-just install-codex
-just install-ai
-just update-claude-code
-just update-codex
+just install-ai          # all AI CLIs
+just install-ai codex    # only the named ones
 just update-ai
+just update-ai codex
 ```

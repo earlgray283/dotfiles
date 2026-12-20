@@ -43,7 +43,7 @@ jobs:
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/mise
         run: |
-          nix run .#just -- update-mise-lock
+          nix run .#just -- ci-update-mise-lock
           diff=$(git diff -U0 mise/mise.lock | grep -E '^[-+](version|\[\[tools)' || true)
           {
             echo "diff<<EOF"

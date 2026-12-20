@@ -12,14 +12,14 @@
 | Codexの最終設定・plugins・skills・hooks | Home Manager | `home-manager/ai/codex.nix`、`home-manager/ai/extensions.nix` |
 | Claude Code・CodexのCLI本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile` |
 | Claude Code・Codexのruntime state | 各アプリ | dotfiles管理外 |
-| OpenCodeのCLI本体 | 公式installer | `justfile`（`install-opencode`、`update-opencode`） |
-| Antigravity CLI（`agy`）本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-antigravity-cli`、`update-antigravity-cli`） |
+| OpenCodeのCLI本体 | 公式installer | `justfile`（`install-ai opencode`、`update-ai opencode`） |
+| Antigravity CLI（`agy`）本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-ai antigravity-cli`、`update-ai antigravity-cli`） |
 | OpenCodeの設定 | Home Manager | `home-manager/opencode.nix` |
 | 共有MCPサーバー | Home Manager | `home-manager/ai/mcp.nix` |
 | Home Manager向けの変換・生成ロジック | Nix library | `lib/` |
 | 開発用CLIとランタイム | mise | `mise/mise.toml`、`mise/mise.lock` |
-| mise本体 | 公式installer | `justfile`（`install-mise-cli`、`update-mise`） |
-| Rust toolchain（rustup） | 公式installer | `justfile`（`install-rustup`、`update-rustup`）、`~/.cargo/bin` |
+| mise本体 | 公式installer | `justfile`（`bootstrap-mise`、`update-mise`） |
+| Rust toolchain（rustup） | 公式installer | `justfile`（`bootstrap-rustup`、`update-rustup`）、`~/.cargo/bin` |
 | miseのglobal config・lock | Home Manager | `home-manager/mise.nix` |
 | Nix固有のツール | Home Manager / Nix | `home-manager/base.nix` |
 
@@ -46,7 +46,7 @@ Nixが「何を入れるか」を宣言していても、導入・更新は別�
 | 対象 | 用意する方法・所有者 |
 |---|---|
 | Nix本体・daemon・`/etc/nix/nix.conf` | [NixOS/nix-installer](https://github.com/NixOS/nix-installer)（`nix.enable = false`でnix-darwinに管理させない） |
-| Homebrew本体 | 公式installerで手動導入 |
+| Homebrew本体とtap | [nix-homebrew](https://github.com/zhaofengli/nix-homebrew)（`nix-darwin/homebrew-taps.nix`。tapの中身は`flake.lock`で固定し、`just update-nix`で動かす） |
 | Xcode Command Line Tools（初回のflake取得に使う`/usr/bin/git`。以後のgitはHome Managerの`pkgs.git`） | `xcode-select --install` |
 | zsh本体とlogin shell | macOS標準の`/bin/zsh` |
 | Claude Code・Codexの認証・履歴・session | 各アプリ |
@@ -56,7 +56,7 @@ Nixが「何を入れるか」を宣言していても、導入・更新は別�
 | drift検知の記録（`~/.local/state/home-manager/editable-configs`） | `lib/editable-configs.nix`のactivation |
 | アクセシビリティ等のmacOS権限（AeroSpace、Karabiner等） | システム設定で手動許可 |
 
-Claude Code・Codex・OpenCodeの最終設定は、Nix storeへのsymlinkではなく編集可能な実ファイルとして配置する。CLI内からの設定変更を許しつつ、正本はNix moduleに置く。switch時に実ファイルが前回配置した内容とNixの生成内容のどちらとも異なればdriftとしてdiffを表示し、ファイルを書き換える前にswitchを中止する。`HM_EDITABLE_FORCE=1`を付けた場合だけ上書きする。
+Claude Code・Codex・OpenCodeの最終設定は、Nix storeへのsymlinkではなく編集可能な実ファイルとして配置する。CLI内からの設定変更を許しつつ、正本はNix moduleに置く。switch時に実ファイルが前回配置した内容とNixの生成内容のどちらとも異なればdriftとしてdiffを表示し、その実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ日時付きで退避してから上書きする。`HM_EDITABLE_STRICT=1`を付けた場合は上書きせずswitchを中止する。
 
 CLI本体は公式installerが`~/.local/bin`へ配置し、Nix storeには置かない。認証、履歴、session、DB、cacheなどのruntime stateは各アプリに書き込みを許可し、Nixには取り込まない。
 
@@ -133,6 +133,7 @@ pin済みsource
 
 ```text
 nix-darwinの変更       -> just switch-darwin-rebuild
+Homebrewの版更新       -> just update-nix（tapを動かす）→ just update-brew
 Home Managerの変更    -> just switch-home-manager
 mise toolの導入       -> just install-mise
 mise toolのpin更新    -> just update-mise
@@ -149,8 +150,8 @@ AI CLIの通常更新       -> just update-ai
 2. curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install
 3. sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
 4. just switch-home-manager
-5. just install-mise-cli && just install-mise
-6. just install-rustup
+5. just bootstrap-mise && just install-mise
+6. just bootstrap-rustup
 7. just install-ai
 ```
 

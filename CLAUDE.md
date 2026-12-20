@@ -8,18 +8,19 @@ nix-darwin + Home Manager + mise。構成と所有者表は`ARCHITECTURE.md`を�
 - 単体テストは`tests/<name>-test.sh`。`just test <name>`で実行。`just check`は`home-manager-boundaries`と`mise-config`（miseのinstallが必要）を走らせる。
 - 全体: `just check`（CI相当。CIはrecipeを個別に呼ぶ）。`build-darwin`も含む。
 - CIの`just`は`nix run .#just`（flake固定のnixpkgs）で動くため、`justfile`の編集はCIに効く。recipe前のコメントは1行にする（`just --list`が最終行だけ表示する）。
-- macOS側の反映は`just switch-darwin-rebuild`（sudo必須）。AI CLI本体は`just install-ai` / `just update-ai`。
-- 反映: `just switch-home-manager` / `just switch-all`、更新: `just update` / `just upgrade`
+- 反映: `just switch-home-manager` / `just switch-all`、macOS側は`just switch-darwin-rebuild`（sudo必須）。更新: `just update` / `just upgrade`（Homebrewはtapを`flake.lock`で固定している。版は`just update-nix`→`just update-brew`で上がり、`switch-darwin-rebuild`は上げない）。AI CLI本体は`just install-ai` / `just update-ai`。
 - mise: 編集は`mise/mise.toml`、反映は`just install-mise` / `just update-mise`
 
 ## Gotchas
 
 - flakeはgit追跡ファイルしか評価しない。新規ファイルは`git add`してからビルドする（`path:.#`を使うテストは例外）。
-- 設定ファイル（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`）は実ファイル配置。前回配置分とNix生成分のどちらとも違うとswitchが中止される。差分を正本へ取り込むか、`HM_EDITABLE_FORCE=1 just switch-home-manager`で上書きする。
+- 設定ファイル（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`）は実ファイル配置。前回配置分とNix生成分のどちらとも違うと、switchはdiffを表示し、実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ退避して上書きする。残したい変更は退避から正本へ取り込む。`HM_EDITABLE_STRICT=1`なら上書きせず中止する。
 - Home Manager switchからtool install・CLI更新は走らない。`just install-*` / `just update-*`を明示的に実行する。
 - `mise.lock`は手編集しない。
 - 外部Skillはflake inputで固定し`home-manager/ai/extensions.nix`で選択する。改善は`home-manager/ai/skills/`へ同名で置く。Nix storeや`~/.claude/skills`、`~/.codex/skills`を直接編集しない。
 - `home-manager/`には設定値とoption割当だけを置く。変換関数・package・shim・asset生成は`lib/`へ。
+- zshの`sed`はGNU sedのaliasなので、`sed -i ''`（macOS流）は失敗する。`sed -i`を使うか、Editツールで編集する。
+- mise toolはビルド済みバイナリを配るbackend（`github:`、公式release）を選ぶ。ソースをコンパイルするbackend（vfox-luaなど）とaquaは避ける。
 - CLI追加は`mise/mise.toml`が先。Homebrew（`nix-darwin/configuration.nix`）はmiseで扱えないものだけ。Home Manager moduleが本体を要求し、miseに置く必然がないもの（gh、starship、direnv、delta）はnixpkgsの標準packageを使う。
 - npm配布のstdio MCPを`home-manager/ai/mcp.nix`へ足すときは、mise配下の`bunx`でバージョンを固定する。外部plugin内の`npx`は互換性を確認できたものだけ変更する。
 
