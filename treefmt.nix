@@ -1,8 +1,4 @@
 # Formatter configuration for `nix fmt` and the `formatting` flake check.
-#
-# Previously `just fmt` shelled out to whatever `treefmt` happened to be on
-# PATH, which was the nixfmt-tree wrapper and therefore only ever formatted
-# .nix files -- the lua, toml and yaml in this repo were never touched.
 {
   projectRootFile = "flake.nix";
 
@@ -21,6 +17,5 @@
   settings.global.excludes = [
     "flake.lock"
     "*.md"
-    "LICENSE"
   ];
 }

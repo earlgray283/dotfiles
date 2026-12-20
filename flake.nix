@@ -1,5 +1,5 @@
 {
-  description = "nix-darwin, home-manager flake";
+  description = "macOS dotfiles: nix-darwin, Home Manager and mise";
 
   nixConfig = {
     extra-substituters = [
@@ -155,8 +155,6 @@
       # than here, so that a plain `nix flake check` stays cheap.
       checks.${system}.formatting = treefmtEval.config.build.check self;
 
-      # Build darwin flake using:
-      # $ darwin-rebuild build --flake .#makabeee-macbook-pro
       darwinConfigurations."makabeee-macbook-pro" = nix-darwin.lib.darwinSystem {
         specialArgs = { inherit inputs; };
         modules = [
