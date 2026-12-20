@@ -35,6 +35,8 @@ in
   imports = [
     ./claude.nix
     ./mcp.nix
+    ./opencode.nix
+    ./muse.nix
   ];
 
   _module.args = { inherit aiExtensions; };

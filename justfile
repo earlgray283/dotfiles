@@ -106,7 +106,7 @@ install-completions:
     export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
     dir="$HOME/.local/share/zsh/site-functions"
     mkdir -p "$dir"
-    # name|command that prints the zsh completion; just's comes from nix (home-manager/zsh.nix).
+    # name|command that prints the zsh completion
     while IFS='|' read -r name cmd; do
       if out=$(bash -c "$cmd" 2>/dev/null) && [[ -n $out ]]; then
         printf '%s\n' "$out" > "$dir/_$name"
@@ -126,6 +126,7 @@ install-completions:
     gitleaks|gitleaks completion zsh
     golangci-lint|golangci-lint completion zsh
     herdr|herdr completion zsh
+    just|just --completions zsh
     lazygit|lazygit completion zsh
     limactl|limactl completion zsh
     mise|mise completion zsh

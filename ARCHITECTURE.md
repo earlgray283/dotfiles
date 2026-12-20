@@ -13,7 +13,7 @@
 | Claude Codeのruntime state | 各アプリ | dotfiles管理外 |
 | OpenCodeのCLI本体 | 公式installer | `justfile`（`install-ai opencode`、`update-ai opencode`） |
 | Antigravity CLI（`agy`）本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-ai antigravity-cli`、`update-ai antigravity-cli`） |
-| OpenCodeの設定 | Home Manager | `home-manager/opencode.nix` |
+| OpenCodeの設定 | Home Manager | `home-manager/ai/opencode.nix` |
 | 共有MCPサーバー | Home Manager | `home-manager/ai/mcp.nix` |
 | Home Manager向けの変換・生成ロジック | Nix library | `lib/` |
 | 開発用CLIとランタイム | mise | `mise/mise.toml`、`mise/mise.lock` |
@@ -38,7 +38,7 @@ Nixが「何を入れるか」を宣言していても、導入・更新は別�
 
 | 対象 | 正本 | 備考 |
 |---|---|---|
-| `~/.claude/settings.json`、`~/.config/opencode/opencode.json` | `home-manager/ai/claude.nix`、`home-manager/opencode.nix` | switch時にdriftを検知して中止 |
+| `~/.claude/settings.json`、`~/.config/opencode/opencode.json` | `home-manager/ai/claude.nix`、`home-manager/ai/opencode.nix` | switch時にdriftを検知して中止 |
 
 **宣言なし（dotfiles管理外）**
 

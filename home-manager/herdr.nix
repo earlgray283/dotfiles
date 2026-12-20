@@ -6,7 +6,7 @@
 }:
 
 let
-  silentSound = import ../lib/herdr.nix { inherit pkgs; };
+  silentSound = import ../lib/herdr-silent-sound.nix { inherit pkgs; };
   notifyPlugin = import ../lib/herdr-notify.nix { inherit pkgs; };
 in
 {

@@ -6,10 +6,7 @@
 }:
 
 {
-  home.packages = [
-    pkgs.zsh-completions
-    (import ../lib/just-completion.nix { inherit pkgs; })
-  ];
+  home.packages = [ pkgs.zsh-completions ];
 
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/share/mise/shims"

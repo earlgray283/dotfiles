@@ -16,8 +16,6 @@
     ./ssh.nix
     ./herdr.nix
     ./ai
-    ./opencode.nix
-    ./muse.nix
     ./editable-configs.nix
     ./mise.nix
     ./direnv.nix

@@ -44,7 +44,7 @@ let
     };
     statusLine = {
       type = "command";
-      command = ''b=$(git branch --show-current 2>/dev/null); jq -r --arg b "$b" 'def c($n): "\u001b[\($n)m"; def rst: c(0); def bar($p; $w): ($p | floor) as $f | ([$f * $w / 100 | floor, $w] | min) as $n | (if $f >= 80 then 31 elif $f >= 50 then 33 else 32 end) as $k | c($k) + ("█" * $n) + c(90) + ("░" * ($w - $n)) + rst + " " + c($k) + "\($f)%" + rst; def lbl($t): c(2) + $t + rst + " "; c("1;36") + .model.display_name + rst + " · " + c(34) + (.workspace.current_dir | split("/") | last) + rst + (if $b != "" then " " + c(35) + "⎇ " + $b + rst else "" end) + ([(.context_window.used_percentage | select(. != null) | lbl("ctx") + bar(.; 20)), (.rate_limits.five_hour.used_percentage | select(. != null) | lbl("5h") + bar(.; 10)), (.rate_limits.seven_day.used_percentage | select(. != null) | lbl("7d") + bar(.; 10)), (.cost.total_duration_ms | select(. != null) | lbl("⏱") + "\(. / 60000 | floor)m")] | join(c(90) + " · " + rst) | if . != "" then c(90) + " · " + rst + . else "" end)' '';
+      command = ''b=$(git branch --show-current 2>/dev/null); jq -r --arg b "$b" -f ${./statusline.jq}'';
     };
     sandbox.enabled = false;
     autoMode.environment = [

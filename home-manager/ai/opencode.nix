@@ -6,7 +6,7 @@
 }:
 
 let
-  herdrIntegrations = import ../lib/herdr-integrations.nix { inherit pkgs; };
+  herdrIntegrations = import ../../lib/herdr-integrations.nix { inherit pkgs; };
 in
 {
   programs.opencode = {
@@ -16,13 +16,13 @@ in
 
     enableMcpIntegration = true;
 
-    context = ./ai/instructions.md;
+    context = ./instructions.md;
 
     skills = aiExtensions.opencodeSkills;
 
     settings = {
       autoupdate = false;
-      permission = import ../lib/ai-permissions.nix { inherit lib; } (import ./ai/permissions.nix);
+      permission = import ../../lib/ai-permissions.nix { inherit lib; } (import ./permissions.nix);
       plugin = [
         "superpowers@git+https://github.com/obra/superpowers.git"
       ];
