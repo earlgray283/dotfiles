@@ -127,7 +127,7 @@ pin済みsource
 
 ## mise
 
-`mise/mise.toml`がtool selectorとmise設定、`mise/mise.lock`が解決済みURLとchecksumの正本である。mise本体は公式installerが`~/.local/bin`へ導入する。Home Managerはこれらをglobal configへlinkするだけで、activation中にtoolをinstallしない。`just install-mise`がlock済みtoolを導入し、`just update-mise`がpinとlock metadataを更新する。Goの`GOBIN`はmiseに設定させず、`~/go/bin`をstableなinstall先として使う。
+`mise/mise.toml`がtool selectorとmise設定、`mise/mise.lock`が解決済みURLとchecksumの正本である。mise本体は公式installerが`~/.local/bin`へ導入する。Home Managerはこれらをglobal configへlinkするだけで、activation中にtoolをinstallしない。`just install-mise`がlock済みtoolを導入し、`just update-mise`がpinとlock metadataを更新する。Goの`GOBIN`はmiseに設定させず、`~/go/bin`をstableなinstall先として使う。gcloudはmacOS版にPythonが同梱されないため、miseの`python`を`CLOUDSDK_PYTHON`で参照する。
 
 ## 適用フロー
 
