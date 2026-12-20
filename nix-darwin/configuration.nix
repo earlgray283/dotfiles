@@ -108,9 +108,6 @@
     brews = [
       "felixkratz/formulae/borders"
       "openjdk"
-      # openjdk's dependencies went missing once; brew doctor flags them until installed.
-      "brotli"
-      "icu4c@79"
     ];
 
     casks = [
