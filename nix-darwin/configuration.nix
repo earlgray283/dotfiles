@@ -1,3 +1,5 @@
+{ config, ... }:
+
 {
   system.primaryUser = "earlgray";
 
@@ -54,7 +56,7 @@
     };
 
     screencapture = {
-      location = "/Users/earlgray/Desktop";
+      location = "/Users/${config.system.primaryUser}/Desktop";
       type = "png";
       disable-shadow = false;
     };
@@ -103,11 +105,6 @@
   homebrew = {
     enable = true;
 
-    taps = [
-      "felixkratz/formulae" # for borders
-      "nikitabobko/tap" # for aerospace
-    ];
-
     brews = [
       "felixkratz/formulae/borders"
       "openjdk"
@@ -118,8 +115,6 @@
 
     casks = [
       "1password"
-      "chatgpt"
-      "claude"
       "discord"
       "firefox"
       "google-chrome"
@@ -136,12 +131,12 @@
     ];
 
     onActivation = {
-      autoUpdate = true;
-      upgrade = true;
+      autoUpdate = false;
+      upgrade = false;
       cleanup = "zap";
       # The shell sets XDG_CONFIG_HOME, so brew reads trust.json from ~/.config; activation runs
       # without it and would otherwise record trust in ~/.homebrew where the shell never looks.
-      extraEnv.XDG_CONFIG_HOME = "/Users/earlgray/.config";
+      extraEnv.XDG_CONFIG_HOME = "/Users/${config.system.primaryUser}/.config";
     };
   };
 

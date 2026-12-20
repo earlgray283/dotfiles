@@ -30,6 +30,33 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
+
+    homebrew-formulae = {
+      url = "github:FelixKratz/homebrew-formulae";
+      flake = false;
+    };
+
+    homebrew-aerospace = {
+      url = "github:nikitabobko/homebrew-tap";
+      flake = false;
+    };
+
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -103,6 +130,8 @@
       nixpkgs,
       home-manager,
       nix-index-database,
+      nix-homebrew,
+      catppuccin,
       treefmt-nix,
       ...
     }:
@@ -140,8 +169,11 @@
       # Build darwin flake using:
       # $ darwin-rebuild build --flake .#makabeee-macbook-pro
       darwinConfigurations."makabeee-macbook-pro" = nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs; };
         modules = [
+          nix-homebrew.darwinModules.nix-homebrew
           ./nix-darwin/configuration.nix
+          ./nix-darwin/homebrew-taps.nix
           {
             # NixOS/nix-installer owns nix, its daemon and /etc/nix/nix.conf.
             nix.enable = false;
@@ -160,6 +192,7 @@
         modules = [
           ./home-manager/base.nix
           nix-index-database.homeModules.default
+          catppuccin.homeModules.catppuccin
         ];
         extraSpecialArgs = {
           inherit (inputs)
