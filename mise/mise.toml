@@ -30,6 +30,8 @@ gcloud = "latest"
 "github:Feel-ix-343/markdown-oxide" = "latest"
 "github:quarylabs/sqruff" = "latest"
 "github:reteps/dockerfmt" = "latest"
+"github:vjeantet/alerter" = "latest"
+"github:XcodesOrg/xcodes" = { version = "latest", asset_pattern = "xcodes.zip" }
 gitleaks = "latest"
 go = "latest"
 "go:golang.org/x/tools/cmd/goimports" = "latest"
