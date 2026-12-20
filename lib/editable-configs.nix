@@ -1,6 +1,7 @@
 # Deploy Home Manager generated files as writable copies instead of store symlinks.
 # Before writeBoundary, abort when a target differs from both the new source and
-# the last deployed copy (edited outside Nix). HM_EDITABLE_FORCE=1 overwrites anyway.
+# the last deployed copy (edited outside Nix). Print the diff, keep the edited copy
+# under <stateDir>/backup, then overwrite. HM_EDITABLE_STRICT=1 aborts instead.
 {
   lib,
   jq,
@@ -48,10 +49,16 @@ in
         base=$deployed label="last deployed"
       fi
       diff -u --label "$3 ($label)" --label "$3 (current)" "$base" "$3" || true
+      if [[ ''${HM_EDITABLE_STRICT:-} != 1 ]]; then
+        local backup=${lib.escapeShellArg stateDir}/backup/$1.$(date +%Y%m%d-%H%M%S)
+        mkdir -p "$(dirname "$backup")"
+        cp "$3" "$backup"
+        warnEcho "Backed up the edited copy to $backup and will overwrite it."
+      fi
     }
     ${call "check_editable"}
-    if [[ $editable_drift == 1 && ''${HM_EDITABLE_FORCE:-} != 1 ]]; then
-      errorEcho "Port the changes above to Nix, or rerun with HM_EDITABLE_FORCE=1 to overwrite."
+    if [[ $editable_drift == 1 && ''${HM_EDITABLE_STRICT:-} == 1 ]]; then
+      errorEcho "Port the changes above to Nix, or rerun without HM_EDITABLE_STRICT=1 to back up and overwrite."
       exit 1
     fi
     unset -f check_editable same_content
