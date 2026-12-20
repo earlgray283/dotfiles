@@ -6,7 +6,7 @@ let
 
   toMuseServer =
     server:
-    if server ? url then
+    if (server.url or null) != null then
       {
         transport = "streamable_http";
         inherit (server) url;
