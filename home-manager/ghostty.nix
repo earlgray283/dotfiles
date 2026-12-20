@@ -6,7 +6,6 @@
     enable = true;
     package = null;
     settings = {
-      theme = "Catppuccin Frappe";
       shell-integration = "zsh";
       command = "direct:${config.programs.herdr.package}/bin/herdr";
 

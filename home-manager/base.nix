@@ -5,6 +5,7 @@
 
 {
   imports = [
+    ./catppuccin.nix
     ./starship.nix
     ./ghostty.nix
     ./aerospace.nix
@@ -19,7 +20,6 @@
     ./muse.nix
     ./editable-configs.nix
     ./mise.nix
-    ./television.nix
     ./direnv.nix
     ./docker.nix
     ./neovim
