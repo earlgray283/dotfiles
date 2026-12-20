@@ -9,12 +9,10 @@
 | macOS defaults、Homebrew、ホスト設定 | nix-darwin | `nix-darwin/configuration.nix` |
 | ユーザーパッケージ、シェル、エディタ | Home Manager | `home-manager/` |
 | Claude Codeの静的設定・plugins・skills・hooks | Home Manager | `home-manager/ai/claude.nix`、`home-manager/ai/extensions.nix` |
-| Claude CodeのCLI本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile` |
-| Claude Codeのruntime state | 各アプリ | dotfiles管理外 |
-| OpenCodeのCLI本体 | 公式installer | `justfile`（`install-ai opencode`、`update-ai opencode`） |
-| Antigravity CLI（`agy`）本体 | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-ai antigravity-cli`、`update-ai antigravity-cli`） |
 | OpenCodeの設定 | Home Manager | `home-manager/ai/opencode.nix` |
+| Muse Codeの設定 | Home Manager | `home-manager/ai/muse.nix` |
 | 共有MCPサーバー | Home Manager | `home-manager/ai/mcp.nix` |
+| AI CLI本体（Claude Code、OpenCode、Muse Code、Antigravity CLI） | 公式installer | `lib/official-ai-installers.nix`、`justfile`（`install-ai`、`update-ai`） |
 | Home Manager向けの変換・生成ロジック | Nix library | `lib/` |
 | 開発用CLIとランタイム | mise | `mise/mise.toml`、`mise/mise.lock` |
 | mise本体 | 公式installer | `justfile`（`bootstrap-mise`、`update-mise`） |
@@ -32,13 +30,16 @@ Nixが「何を入れるか」を宣言していても、導入・更新は別�
 |---|---|---|---|
 | Homebrewのbrews・casks（AeroSpace、borders、openjdk、GUIアプリ） | `nix-darwin/configuration.nix` | `just switch-darwin-rebuild` | `/opt/homebrew`、`/Applications` |
 | miseのtool | `mise/mise.toml`、`mise/mise.lock` | `just install-mise`、`just update-mise` | `~/.local/share/mise` |
-| Claude Code本体 | `lib/official-ai-installers.nix` | `just install-ai`、`just update-ai` | `~/.local/bin` |
+| AI CLI本体 | `lib/official-ai-installers.nix` | `just install-ai`、`just update-ai` | `~/.local/bin`、`~/.opencode/bin` |
 
 **Nixが生成し、実ファイルは編集可能**
 
 | 対象 | 正本 | 備考 |
 |---|---|---|
-| `~/.claude/settings.json`、`~/.config/opencode/opencode.json` | `home-manager/ai/claude.nix`、`home-manager/ai/opencode.nix` | switch時にdriftを検知して中止 |
+| `~/.claude/settings.json` | `home-manager/ai/claude.nix` | switch時にdriftを検知して退避・上書き |
+| `~/.config/opencode/opencode.json` | `home-manager/ai/opencode.nix` | 同上 |
+| `~/.config/muse/settings.json` | `home-manager/ai/muse.nix` | 同上 |
+| `~/.config/karabiner/karabiner.json` | `home-manager/karabiner.nix` | 同上 |
 
 **宣言なし（dotfiles管理外）**
 
@@ -48,18 +49,18 @@ Nixが「何を入れるか」を宣言していても、導入・更新は別�
 | Homebrew本体とtap | [nix-homebrew](https://github.com/zhaofengli/nix-homebrew)（`nix-darwin/homebrew-taps.nix`。tapの中身は`flake.lock`で固定し、`just update-nix`で動かす） |
 | Xcode Command Line Tools（初回のflake取得に使う`/usr/bin/git`。以後のgitはHome Managerの`pkgs.git`） | `xcode-select --install` |
 | zsh本体とlogin shell | macOS標準の`/bin/zsh` |
-| Claude Codeの認証・履歴・session | 各アプリ |
+| 各AI CLIの認証・履歴・session・cache | 各アプリ |
 | `~/.config/opencode`の`node_modules`、`package.json`、`opencode.jsonc` | OpenCode |
 | `~/.zsh_history` | zsh |
 | uvのPython（`~/.local/share/uv`） | uv |
 | drift検知の記録（`~/.local/state/home-manager/editable-configs`） | `lib/editable-configs.nix`のactivation |
 | アクセシビリティ等のmacOS権限（AeroSpace、Karabiner等） | システム設定で手動許可 |
 
-Claude Code・OpenCodeの最終設定は、Nix storeへのsymlinkではなく編集可能な実ファイルとして配置する。CLI内からの設定変更を許しつつ、正本はNix moduleに置く。switch時に実ファイルが前回配置した内容とNixの生成内容のどちらとも異なればdriftとしてdiffを表示し、その実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ日時付きで退避してから上書きする。`HM_EDITABLE_STRICT=1`を付けた場合は上書きせずswitchを中止する。
+上の4ファイルは、Nix storeへのsymlinkではなく編集可能な実ファイルとして配置する。CLI内からの設定変更を許しつつ、正本はNix moduleに置く。switch時に実ファイルが前回配置した内容とNixの生成内容のどちらとも異なればdriftとしてdiffを表示し、その実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ日時付きで退避してから上書きする。`HM_EDITABLE_STRICT=1`を付けた場合は上書きせずswitchを中止する。
 
-CLI本体は公式installerが`~/.local/bin`へ配置し、Nix storeには置かない。認証、履歴、session、DB、cacheなどのruntime stateは各アプリに書き込みを許可し、Nixには取り込まない。
+CLI本体は公式installerが配置し、Nix storeには置かない。installerが置いたCLI本体とnative updaterは各vendorが所有する。Home Manager moduleは`package = null`として、静的設定だけを生成する。認証、履歴、session、DB、cacheなどのruntime stateは各アプリに書き込みを許可し、Nixには取り込まない。
 
-`home-manager/`には設定値とHome Manager optionへの割当だけを置く。plugin・skillの変換、package・shim・assetの生成は`lib/`へ分離する。
+`home-manager/`には設定値とHome Manager optionへの割当だけを置く。plugin・skill・MCPの変換、package・shim・assetの生成は`lib/`へ分離する。`tests/home-manager-boundaries-test.sh`が代表的な生成処理の混入を検出する。
 
 ## MCPの配布
 
@@ -77,25 +78,18 @@ Home Manager
 
 npmで配布されるstdio MCPを追加するときはmise配下の`bunx`を優先し、パッケージのバージョンを固定する。HTTP MCPと単独バイナリのMCPは対象外である。
 
-## Claude Codeの設定変更
+## AI設定の変更
 
-マージ処理は行わない。現在の最終設定を入力として読むことも、CLIによる差分をNixへ逆流させることもない。恒久的な変更はNixの正本へ記述する。
-
-| 変更対象 | 編集場所 |
-|---|---|
-| Claude Code settings・permissions・hooks | `home-manager/ai/claude.nix` |
-| plugins・skills | `home-manager/ai/extensions.nix` |
-| MCPサーバー | `home-manager/ai/mcp.nix` |
-| ローカルSkill | `home-manager/ai/skills/<name>/SKILL.md` |
+マージ処理は行わない。現在の最終設定を入力として読むことも、CLIによる差分をNixへ逆流させることもない。恒久的な変更はNixの正本へ記述する。編集場所は上の表と、Skill`ai-management`にある。
 
 ```text
 Nix moduleを編集
         ↓ just switch-home-manager
 Home Managerが新しい最終設定を生成
         ↓
-drift検知（実ファイルが外部で変更されていればdiffを表示して中止）
+drift検知（実ファイルが外部で変更されていればdiffを表示し、退避して上書き。HM_EDITABLE_STRICT=1なら中止）
         ↓
-~/.claude/settings.json / ~/.config/opencode/opencode.json へコピー
+~/.claude/settings.json などへコピー
 ```
 
 CLIで設定を変更した場合は、その変更内容を対応するNix moduleへ移してswitchする。Git conflictの解消や3-way mergeは行わない。
@@ -123,7 +117,7 @@ AI CLIの初回導入・復旧 -> just install-ai
 AI CLIの通常更新       -> just update-ai
 ```
 
-初回・Nix管理からの移行時は両installerを実行してから`just switch-home-manager`する。以後の静的設定変更はswitchだけでよい。
+静的設定の変更はswitchだけでよい。tool installとCLI更新はswitchから走らない。
 
 ## 新しいマシンへの導入
 
@@ -140,8 +134,3 @@ AI CLIの通常更新       -> just update-ai
 Nixの導入にはNixOS/nix-installerを使う。DeterminateのinstallerはNixの構成が異なるため使わない。installerが`nix.conf`（`nix-command flakes`を有効化し`nix.custom.conf`を`!include`する）とdaemonを所有する。このリポジトリは`nix.custom.conf`の内容（`trusted-users`、`trusted-substituters`など）と、週次の`nix-gc`だけを`nix-darwin/configuration.nix`で宣言する。
 
 nix-darwinがNixを管理していた環境から移行するときは、`/etc/nix/nix.conf`が消え、`*.before-nix-darwin`へ退避される。installer標準の`nix.conf`を`/etc/nix/nix.conf`へ置き直してから`just switch-home-manager`する。新しいマシンでは不要。
-## AI CLIの供給元
-
-OpenCodeは公式installerが`~/.opencode/bin`へ導入する。Home Manager moduleは`package = null`として、静的設定だけを生成する。
-
-Claude Codeは`nix run`を明示したときに公式installerを取得・起動する。installerが配置したCLI本体とnative updaterは各vendorが所有する。Home Manager moduleは`package = null`として、静的設定だけを生成する。

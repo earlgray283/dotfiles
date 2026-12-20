@@ -5,9 +5,9 @@ nix-darwin・Home Manager・miseで管理するmacOS環境（Apple Silicon）。
 | 担当 | 対象 | 場所 |
 |---|---|---|
 | nix-darwin | macOS設定、Homebrew、ホスト全体 | `nix-darwin/` |
-| Home Manager | シェル、エディタ、git、AI CLI（Claude Code・OpenCode）の設定 | `home-manager/` |
+| Home Manager | シェル、エディタ、git、AI CLI（Claude Code・OpenCode・Muse Code）の設定 | `home-manager/` |
 | mise | 開発用CLIとランタイム | `mise/mise.toml`、`mise/mise.lock` |
-| 公式installer | Claude Code、OpenCode、rustup、mise本体 | `justfile` |
+| 公式installer | AI CLI（Claude Code・OpenCode・Muse Code・Antigravity）、rustup、mise本体 | `justfile` |
 
 変換・生成ロジックは`lib/`に置く。設計の判断基準、Nixが管理しないもの、AI設定の配布経路は[ARCHITECTURE.md](ARCHITECTURE.md)にまとめている。
 

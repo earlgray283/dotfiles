@@ -8,6 +8,7 @@ description: Manage Claude Code and OpenCode models, settings, MCP servers, plug
 Edit only the canonical source for the requested change:
 
 - Claude Code model, permissions, or hooks: `home-manager/ai/claude.nix`
+- OpenCode or Muse Code settings: `home-manager/ai/opencode.nix`, `home-manager/ai/muse.nix`
 - MCP server shared by clients: `home-manager/ai/mcp.nix`
 - External plugin or Skill selection: `home-manager/ai/extensions.nix` and its flake input
 - New or improved local Skill: `home-manager/ai/skills/<name>/SKILL.md`
