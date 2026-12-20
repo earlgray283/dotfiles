@@ -31,6 +31,12 @@ let
   shadcnSkills = opt "shadcnUi" (s: picked "skill-shadcn" s "skills/" config.shadcnSkillNames);
   justSkills = opt "justSrc" (s: picked "skill-just" s "skills/" config.justSkillNames);
   localSkills = opt "localSkills" (s: lib.genAttrs (subdirs s) (name: "${s}/${name}"));
+  anthropicSkills = opt "anthropicSkills" (
+    s: removeAttrs (allSkills "anthropic" (s + "/skills")) config.anthropicExcludedSkillNames
+  );
+
+  # Skills every agent gets; per-agent sets below only add their own sources.
+  commonSkills = shadcnSkills // justSkills // googleSkills // localSkills;
 in
 {
   claudePlugins =
@@ -51,22 +57,15 @@ in
       cloudflare = plugin "cloudflare" s;
     });
 
-  claudeSkills =
-    shadcnSkills
-    // justSkills
-    // opt "anthropicSkills" (
-      s: removeAttrs (allSkills "anthropic" (s + "/skills")) config.anthropicExcludedSkillNames
-    )
-    // googleSkills
-    // localSkills;
+  claudeSkills = commonSkills // anthropicSkills;
 
+  # superpowers reaches Claude Code and OpenCode as a plugin, so only Codex needs its skills.
   codexSkills =
-    shadcnSkills
-    // justSkills
+    commonSkills
     // opt "githubSkills" (s: picked "skill-github" s "skills/" config.codexGithubSkillNames)
-    // googleSkills
-    // allSkills "superpowers" (sources.superpowersSkills + "/skills")
-    // localSkills;
+    // allSkills "superpowers" (sources.superpowersSkills + "/skills");
+
+  opencodeSkills = commonSkills // anthropicSkills;
 
   codexPlugins =
     optList "ponytail" (plugin "ponytail")

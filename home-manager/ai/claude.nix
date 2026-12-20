@@ -10,12 +10,14 @@
 }:
 
 let
+  permissions = import ./permissions.nix;
+
   claudeSettings = {
     agentPushNotifEnabled = true;
     autoUpdatesChannel = "latest";
     effortLevel = "medium";
     includeCoAuthoredBy = true;
-    model = "sonnet";
+    model = "opusplan";
     env = {
       CLAUDE_CODE_NO_FLICKER = "1";
       DISABLE_TELEMETRY = "1";
@@ -23,43 +25,7 @@ let
       DISABLE_FEEDBACK_COMMAND = "1";
       CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
     };
-    permissions = {
-      allow = [
-        "Bash(darwin-rebuild build *)"
-        "Bash(fd *)"
-        "Bash(gh api *)"
-        "Bash(gh pr list *)"
-        "Bash(gh pr view *)"
-        "Bash(gh repo *)"
-        "Bash(git add *)"
-        "Bash(git branch *)"
-        "Bash(git commit *)"
-        "Bash(git diff *)"
-        "Bash(git log *)"
-        "Bash(git show *)"
-        "Bash(git status)"
-        "Bash(home-manager build *)"
-        "Bash(jq *)"
-        "Bash(ls *)"
-        "Bash(mkdir *)"
-        "Bash(rg *)"
-        "Bash(tar *)"
-        "Bash(which *)"
-      ];
-      deny = [
-        "Bash(curl *)"
-        "Read(.env)"
-        "Read(credentials.json)"
-        "Bash(find *)"
-        "Bash(grep *)"
-      ];
-      ask = [
-        "Bash(rm *)"
-        "Bash(git rm *)"
-        "Bash(git push *)"
-        "Bash(gh pr create *)"
-        "Bash(home-manager switch *)"
-      ];
+    permissions = permissions // {
       defaultMode = "auto";
     };
     hooks = {
@@ -76,6 +42,10 @@ let
         }
       ];
     };
+    statusLine = {
+      type = "command";
+      command = ''b=$(git branch --show-current 2>/dev/null); jq -r --arg b "$b" 'def c($n): "\u001b[\($n)m"; def rst: c(0); def bar($p; $w): ($p | floor) as $f | ([$f * $w / 100 | floor, $w] | min) as $n | (if $f >= 80 then 31 elif $f >= 50 then 33 else 32 end) as $k | c($k) + ("█" * $n) + c(90) + ("░" * ($w - $n)) + rst + " " + c($k) + "\($f)%" + rst; def lbl($t): c(2) + $t + rst + " "; c("1;36") + .model.display_name + rst + " · " + c(34) + (.workspace.current_dir | split("/") | last) + rst + (if $b != "" then " " + c(35) + "⎇ " + $b + rst else "" end) + ([(.context_window.used_percentage | select(. != null) | lbl("ctx") + bar(.; 20)), (.rate_limits.five_hour.used_percentage | select(. != null) | lbl("5h") + bar(.; 10)), (.rate_limits.seven_day.used_percentage | select(. != null) | lbl("7d") + bar(.; 10)), (.cost.total_duration_ms | select(. != null) | lbl("⏱") + "\(. / 60000 | floor)m")] | join(c(90) + " · " + rst) | if . != "" then c(90) + " · " + rst + . else "" end)' '';
+    };
     sandbox.enabled = false;
     autoMode.environment = [
       "### Org-wide"
@@ -83,7 +53,7 @@ let
       "**Cloud provider(s)**: None configured"
       "**Repository visibility**: public — github.com/earlgray283/dotfiles"
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary"
-      "**Secrets management**: CI secret names referenced only (DOTFILES_GITHUB_TOKEN, GITHUB_TOKEN) — values not stored or accessible; no secrets manager configured"
+      "**Secrets management**: CI secret names referenced only (AUTO_UPDATE_TOKEN, GITHUB_TOKEN) — values not stored or accessible; no secrets manager configured"
       "**Default / protected branches**: main (default); no branch protection configured"
       "**CI/CD deploy targets**: None configured"
       "**Network posture**: None configured"
