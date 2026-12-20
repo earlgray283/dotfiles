@@ -23,15 +23,16 @@ Claude Code・Codex・OpenCodeの設定・指示・Skill・MCPの正本は`~/dev
 - 依頼された操作が失敗したら、別の操作（pushの拒否に対するrebaseなど）へ広げず、止めて報告する。
 - secret（`.env`、鍵JSON、tokenなど）は読まない・表示しない。中身の確認が要るときは User に頼む。
 - 案を比べるときは as-is / to-be で示す。
+- 「実装して」と頼まれたら、計画書・設計書を挟まず実装する。計画が欲しいときは User が頼む。
 
 # Tools & Workflow
 
 - Required CLI Tools:
-    - **ALWAYS use `fd` instead of `find`. NEVER use `find`.**
-    - **ALWAYS use `rg` instead of `grep`. NEVER use `grep`.**
-- **Do NOT use the Agent tool for file/code searches.** Use `fd` and `rg` directly via Bash tool.
+    - Use `fd` instead of `find` and `rg` instead of `grep`; Claude Code and OpenCode deny `find` and `grep` by permission rule.
+- Search files and code with `fd` and `rg` through the Bash tool, not the Agent tool.
 - **GitHub contents access**: Use `gh` command (e.g. `gh api`, `gh repo view`) instead of `WebFetch` for GitHub URLs.
 - CLIは原則miseで導入する（`~/dev/dotfiles/mise/mise.toml`）。
+- CLI・runtimeは公式installerかGitHub Releasesのビルド済みバイナリで入れる。ソースからのビルド・コンパイルは避け、無理なら方針を相談する。
 
 # Bash Rules
 
@@ -47,6 +48,8 @@ Claude Code・Codex・OpenCodeの設定・指示・Skill・MCPの正本は`~/dev
 - フロントエンドはTypeScript/TSXのみ。
 - UIは実装前に見た目と情報の優先順位を決める。詰め込まず、アイコンと色で整理する。
 - 互換層・ラッパー・フォールバックを足す前に、それが本当に必要かソースで確認すること。
+- ユーザーに見せるエラーと文言は、内部エラーやAPIの生メッセージをそのまま出さず、利用者向けの言葉にする。用語は画面内で統一する。
+- コミットは1つの関心事ごとに分け、無関係な差分や未追跡ファイルは含めない。
 
 # Edit Rules
 

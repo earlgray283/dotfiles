@@ -2,6 +2,7 @@
   claudeWrappedPluginNames = [
     "frontend-design"
     "claude-md-management"
+    "claude-code-setup"
     "security-guidance"
     "commit-commands"
     "gopls-lsp"
