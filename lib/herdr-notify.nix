@@ -6,6 +6,7 @@ let
     export PATH=${pkgs.jq}/bin:$PATH
     herdr="''${HERDR_BIN_PATH:-herdr}"
     terminal=com.mitchellh.ghostty
+    alerter="$HOME/.local/share/mise/shims/alerter"
 
     json="''${HERDR_PLUGIN_EVENT_JSON:-}"
     [ -n "$json" ] || exit 0
@@ -15,10 +16,33 @@ let
     [ "''${HERDR_PLUGIN_EVENT:-}" = "pane.focused" ] && exit 0
 
     status=$(jq -r '.data.agent_status // empty' <<<"$json" | tr '[:upper:]' '[:lower:]')
+    stamp_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/herdr-notify"
+    stamp="$stamp_dir/''${pane//[^A-Za-z0-9]/_}"
+    long_after=300
+    elapsed=0
     case "$status" in
-      done) glyph="✓"; headline="Finished" ;;
-      blocked) glyph="⚠"; headline="Needs your input" ;;
+      working)
+        mkdir -p "$stamp_dir"
+        [ -e "$stamp" ] || date +%s >"$stamp"
+        exit 0
+        ;;
+      done | blocked)
+        if [ -r "$stamp" ]; then
+          elapsed=$(( $(date +%s) - $(cat "$stamp") ))
+          rm -f "$stamp"
+        fi
+        ;;
       *) exit 0 ;;
+    esac
+    case "$status" in
+      done)
+        if [ "$elapsed" -ge "$long_after" ]; then
+          glyph="⏱"; headline="Long task finished ($((elapsed / 60))m)"; sound=Glass
+        else
+          glyph="✓"; headline="Finished"; sound=""
+        fi
+        ;;
+      blocked) glyph="⚠"; headline="Needs your input"; sound=Sosumi ;;
     esac
 
     agent=$("$herdr" agent list | jq -c --arg p "$pane" '[.result.agents[] | select(.pane_id == $p)] | first // empty')
@@ -36,12 +60,21 @@ let
     number=''${label##*$'\t'}
     detail=$(jq -r '.terminal_title_stripped // .cwd' <<<"$agent")
 
-    # Arguments go through argv so pane titles are never parsed as AppleScript.
-    /usr/bin/osascript \
-      -e 'on run argv' \
-      -e 'display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv)' \
-      -e 'end run' \
-      "$glyph $name" "$detail" "$headline · workspace $number" >/dev/null 2>&1
+    # Detached so the plugin command returns while alerter waits for a click.
+    (
+      result=$("$alerter" \
+        --title "$glyph $name" \
+        --subtitle "$detail" \
+        --message "$headline · workspace $number" \
+        --sender "$terminal" \
+        --group "$pane" \
+        --timeout 60 \
+        ''${sound:+--sound "$sound"} 2>/dev/null)
+      if [ "$result" = "@CONTENTCLICKED" ]; then
+        "$herdr" agent focus "$pane" >/dev/null 2>&1
+        /usr/bin/open -b "$terminal"
+      fi
+    ) >/dev/null 2>&1 &
   '';
 in
 pkgs.writeTextDir "herdr-plugin.toml" ''
@@ -50,7 +83,7 @@ pkgs.writeTextDir "herdr-plugin.toml" ''
   version = "0.1.0"
   min_herdr_version = "0.9.5"
   platforms = ["macos"]
-  description = "macOS notifications when an agent finishes or needs input."
+  description = "Clickable macOS notifications when an agent finishes, finishes a long task, or needs input."
 
   [[events]]
   on = "pane.agent_status_changed"
