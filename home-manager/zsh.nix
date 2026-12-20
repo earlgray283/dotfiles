@@ -75,6 +75,8 @@
 
     initContent = ''
       [[ -x ${config.home.homeDirectory}/.local/bin/mise ]] && eval "$(${config.home.homeDirectory}/.local/bin/mise activate zsh)"
+      # gcloud ships a sourced script instead of a site-function; `latest` follows mise upgrades.
+      [[ -r ${config.xdg.dataHome}/mise/installs/gcloud/latest/completion.zsh.inc ]] && source ${config.xdg.dataHome}/mise/installs/gcloud/latest/completion.zsh.inc
     '';
 
     # siteFunctions is auto-loaded via `autoload -Uz`
