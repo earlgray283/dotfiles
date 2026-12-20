@@ -14,16 +14,6 @@
     "skill-creator"
   ];
 
-  codexGithubSkillNames = [
-    "git-commit"
-    "github-issues"
-    "github-release"
-    "premium-frontend-ui"
-    "security-review"
-    "refactor"
-    "breakdown-feature-implementation"
-  ];
-
   googleSkillNames = [
     "cloud-run-basics"
     "firebase-basics"
@@ -45,13 +35,5 @@
 
   justSkillNames = [
     "just"
-  ];
-
-  openaiPluginNames = [
-    "codex-security"
-    "figma"
-    "linear"
-    "notion"
-    "openai-developers"
   ];
 }

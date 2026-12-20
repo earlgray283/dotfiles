@@ -49,16 +49,16 @@ switch-darwin-rebuild:
 # Apply nix-darwin (Homebrew provides AeroSpace), then Home Manager.
 switch-all: switch-darwin-rebuild switch-home-manager
 
-# Install or update AI CLIs through their official installers: all, or the names given (claude-code codex muse-code opencode antigravity-cli).
+# Install or update AI CLIs through their official installers: all, or the names given (claude-code muse-code opencode antigravity-cli).
 [script("bash")]
 install-ai *names:
     set -euo pipefail
-    names="{{names}}"; : "${names:=claude-code codex muse-code opencode antigravity-cli}"
+    names="{{names}}"; : "${names:=claude-code muse-code opencode antigravity-cli}"
     for n in $names; do
       case $n in
         claude-code) nix run .#claude-code-installer -- latest ;;
         opencode) nix run .#opencode-installer -- --no-modify-path ;;
-        codex|muse-code|antigravity-cli) nix run ".#$n-installer" ;;
+        muse-code|antigravity-cli) nix run ".#$n-installer" ;;
         *) echo "unknown AI CLI: $n" >&2; exit 1 ;;
       esac
     done
@@ -67,11 +67,10 @@ install-ai *names:
 [script("bash")]
 update-ai *names:
     set -euo pipefail
-    names="{{names}}"; : "${names:=claude-code codex muse-code opencode antigravity-cli}"
+    names="{{names}}"; : "${names:=claude-code muse-code opencode antigravity-cli}"
     for n in $names; do
       case $n in
         claude-code) claude update ;;
-        codex) codex update ;;
         opencode) opencode upgrade ;;
         antigravity-cli) agy update ;;
         muse-code) nix run .#muse-code-installer ;;

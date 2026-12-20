@@ -82,11 +82,6 @@
       flake = false;
     };
 
-    github-skills = {
-      url = "github:github/awesome-copilot";
-      flake = false;
-    };
-
     shadcn-ui = {
       url = "github:shadcn-ui/ui";
       flake = false;
@@ -114,11 +109,6 @@
 
     cloudflare-skills = {
       url = "github:cloudflare/skills";
-      flake = false;
-    };
-
-    openai-plugins = {
-      url = "github:openai/plugins";
       flake = false;
     };
   };
@@ -154,7 +144,6 @@
         inherit (import ./lib/official-ai-installers.nix { inherit pkgs; })
           antigravity-cli-installer
           claude-code-installer
-          codex-installer
           muse-code-installer
           opencode-installer
           ;
@@ -200,14 +189,12 @@
             superpowers-skills
             claude-plugins-official
             google-skills
-            github-skills
             shadcn-ui
             just-src
             ponytail
             go-modern-guidelines
             caveman
             cloudflare-skills
-            openai-plugins
             ;
         };
       };

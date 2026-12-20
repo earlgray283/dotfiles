@@ -3,8 +3,8 @@
 この指示はあなたと User で共に育てていくものです。
 User の指摘で恒久的な改善が必要だと判断した場合、この正本の更新を User に問うてください。
 
-Claude Code・Codex・OpenCodeの設定・指示・Skill・MCPの正本は`~/dev/dotfiles`（Home Manager）です。
-`settings.json`などの設定ファイルは編集できますが、恒久的な変更は正本へ記述してください。Nix storeと`~/.claude/skills`・`~/.codex/skills`は直接編集しません。
+Claude Code・OpenCodeの設定・指示・Skill・MCPの正本は`~/dev/dotfiles`（Home Manager）です。
+`settings.json`などの設定ファイルは編集できますが、恒久的な変更は正本へ記述してください。Nix storeと`~/.claude/skills`は直接編集しません。
 所有者表と編集場所は`~/dev/dotfiles/ARCHITECTURE.md`を参照してください。
 この指示ファイル自体の正本は`~/dev/dotfiles/home-manager/ai/instructions.md`です。
 

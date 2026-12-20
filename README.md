@@ -5,9 +5,9 @@ nix-darwin・Home Manager・miseで管理するmacOS環境（Apple Silicon）。
 | 担当 | 対象 | 場所 |
 |---|---|---|
 | nix-darwin | macOS設定、Homebrew、ホスト全体 | `nix-darwin/` |
-| Home Manager | シェル、エディタ、git、AI CLI（Claude Code・Codex・OpenCode）の設定 | `home-manager/` |
+| Home Manager | シェル、エディタ、git、AI CLI（Claude Code・OpenCode）の設定 | `home-manager/` |
 | mise | 開発用CLIとランタイム | `mise/mise.toml`、`mise/mise.lock` |
-| 公式installer | Claude Code、Codex、OpenCode、rustup、mise本体 | `justfile` |
+| 公式installer | Claude Code、OpenCode、rustup、mise本体 | `justfile` |
 
 変換・生成ロジックは`lib/`に置く。設計の判断基準、Nixが管理しないもの、AI設定の配布経路は[ARCHITECTURE.md](ARCHITECTURE.md)にまとめている。
 
@@ -48,6 +48,6 @@ recipeの一覧は`just --list`で見られる。CIも同じrecipeを`nix run .#
 
 ## 注意
 
-- `~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`は編集可能な実ファイルとして配置される。直接変更した内容は、次のswitchで退避されてNixの宣言へ戻る。残したい変更は`home-manager/ai/`へ書く。
+- `~/.claude/settings.json`、`~/.config/opencode/opencode.json`は編集可能な実ファイルとして配置される。直接変更した内容は、次のswitchで退避されてNixの宣言へ戻る。残したい変更は`home-manager/ai/`へ書く。
 - flakeはgit追跡ファイルだけを評価する。新しいファイルは`git add`してからビルドする。
 - Home Manager switchはtoolを導入・更新しない。`just install-*`と`just update-*`を実行する。

@@ -101,22 +101,6 @@
         "type": "github"
       }
     },
-    "github-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797633677,
-        "narHash": "sha256-uW5C3HyTqQOEwmzfFmbjSnO4W3FCbM1gGT2EvA9gvhw=",
-        "owner": "github",
-        "repo": "awesome-copilot",
-        "rev": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "github",
-        "repo": "awesome-copilot",
-        "type": "github"
-      }
-    },
     "go-modern-guidelines": {
       "flake": false,
       "locked": {
@@ -324,22 +308,6 @@
         "type": "github"
       }
     },
-    "openai-plugins": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797552201,
-        "narHash": "sha256-LOsmU9c8ximmIVQA2egrPegh5qckfQ1kd9QPlSxGLE4=",
-        "owner": "openai",
-        "repo": "plugins",
-        "rev": "9eb71b6f05d57134d5f7ec35875f9e6bf0338eb4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "openai",
-        "repo": "plugins",
-        "type": "github"
-      }
-    },
     "ponytail": {
       "flake": false,
       "locked": {
@@ -363,7 +331,6 @@
         "caveman": "caveman",
         "claude-plugins-official": "claude-plugins-official",
         "cloudflare-skills": "cloudflare-skills",
-        "github-skills": "github-skills",
         "go-modern-guidelines": "go-modern-guidelines",
         "google-skills": "google-skills",
         "home-manager": "home-manager",
@@ -376,7 +343,6 @@
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
-        "openai-plugins": "openai-plugins",
         "ponytail": "ponytail",
         "shadcn-ui": "shadcn-ui",
         "superpowers-skills": "superpowers-skills",

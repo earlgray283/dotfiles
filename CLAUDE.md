@@ -14,10 +14,10 @@ nix-darwin + Home Manager + mise。構成と所有者表は`ARCHITECTURE.md`を�
 ## Gotchas
 
 - flakeはgit追跡ファイルしか評価しない。新規ファイルは`git add`してからビルドする（`path:.#`を使うテストは例外）。
-- 設定ファイル（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.config/opencode/opencode.json`）は実ファイル配置。前回配置分とNix生成分のどちらとも違うと、switchはdiffを表示し、実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ退避して上書きする。残したい変更は退避から正本へ取り込む。`HM_EDITABLE_STRICT=1`なら上書きせず中止する。
+- 設定ファイル（`~/.claude/settings.json`、`~/.config/opencode/opencode.json`）は実ファイル配置。前回配置分とNix生成分のどちらとも違うと、switchはdiffを表示し、実ファイルを`~/.local/state/home-manager/editable-configs/backup/`へ退避して上書きする。残したい変更は退避から正本へ取り込む。`HM_EDITABLE_STRICT=1`なら上書きせず中止する。
 - Home Manager switchからtool install・CLI更新は走らない。`just install-*` / `just update-*`を明示的に実行する。
 - `mise.lock`は手編集しない。
-- 外部Skillはflake inputで固定し`home-manager/ai/extensions.nix`で選択する。改善は`home-manager/ai/skills/`へ同名で置く。Nix storeや`~/.claude/skills`、`~/.codex/skills`を直接編集しない。
+- 外部Skillはflake inputで固定し`home-manager/ai/extensions.nix`で選択する。改善は`home-manager/ai/skills/`へ同名で置く。Nix storeや`~/.claude/skills`を直接編集しない。
 - `home-manager/`には設定値とoption割当だけを置く。変換関数・package・shim・asset生成は`lib/`へ。
 - zshの`sed`はGNU sedのaliasなので、`sed -i ''`（macOS流）は失敗する。`sed -i`を使うか、Editツールで編集する。
 - mise toolはビルド済みバイナリを配るbackend（`github:`、公式release）を選ぶ。ソースをコンパイルするbackend（vfox-luaなど）とaquaは避ける。

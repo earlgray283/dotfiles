@@ -65,7 +65,7 @@ in
         ];
 
         # herdr already tracks every agent's done/blocked state, so the
-        # agent-notify plugin (lib/herdr-notify.nix) covers Claude, Codex and
+        # agent-notify plugin (lib/herdr-notify.nix) covers Claude and
         # opencode alike; built-in delivery would duplicate it.
         toast.delivery = "off";
 

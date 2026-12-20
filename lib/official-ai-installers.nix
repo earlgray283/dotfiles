@@ -30,14 +30,6 @@ in
     url = "https://claude.ai/install.sh";
   };
 
-  codex-installer = mkInstaller {
-    name = "codex-installer";
-    url = "https://chatgpt.com/codex/install.sh";
-    preInstall = ''
-      export CODEX_NON_INTERACTIVE=1
-    '';
-  };
-
   opencode-installer = mkInstaller {
     name = "opencode-installer";
     url = "https://opencode.ai/install";

@@ -8,14 +8,12 @@
 let
   home = config.home.homeDirectory;
   claudeSettings = "${home}/.claude/settings.json";
-  codexConfig = ".codex/config.toml";
   opencodeConfig = "opencode/opencode.json";
   museConfig = "muse/settings.json";
   karabinerConfig = "karabiner/karabiner.json";
 in
 {
   home.file.${claudeSettings}.enable = false;
-  home.file.${codexConfig}.enable = false;
   xdg.configFile.${opencodeConfig}.enable = false;
   xdg.configFile.${museConfig}.enable = false;
   xdg.configFile.${karabinerConfig}.enable = false;
@@ -31,10 +29,6 @@ in
         "claude-settings.json" = {
           inherit (config.home.file.${claudeSettings}) source;
           target = claudeSettings;
-        };
-        "codex-config.toml" = {
-          inherit (config.home.file.${codexConfig}) source;
-          target = "${home}/${codexConfig}";
         };
         "opencode.json" = {
           inherit (config.xdg.configFile.${opencodeConfig}) source;
