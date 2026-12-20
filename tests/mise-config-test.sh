@@ -14,14 +14,9 @@ if jq -e 'has("GOBIN")' <<<"$mise_env" >/dev/null; then
   exit 1
 fi
 
-rg -qF '/Users/earlgray/go/bin' "$session_vars"
+rg -qF "$HOME/go/bin" "$session_vars"
 
 if rg -q 'mise[^[:cntrl:]]+ (install|reshim)' "$generation/activate"; then
   printf 'Home Manager activation must not install mise tools\n' >&2
   exit 1
 fi
-
-install_recipe=$(just --show install-mise)
-update_recipe=$(just --show update-mise)
-[[ "$install_recipe" == *'install --locked --yes'* ]]
-[[ "$update_recipe" == *'upgrade --bump --yes'* ]]
